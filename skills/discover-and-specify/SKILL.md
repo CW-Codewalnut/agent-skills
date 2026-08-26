@@ -1,6 +1,6 @@
 ---
 name: discover-and-specify
-description: Discover and specify uncertain requirements for applications and substantial application features by researching domain evidence, resolving stakeholder decisions, modeling workflows and rules, and producing reviewed, traceable, implementation-ready specifications. Use for new or brownfield application work where business outcomes, terminology, policy, actors, integrations, exceptions, non-functional requirements, or acceptance criteria remain materially unclear. Do not use for small developer-tooling tasks, routine refactors, or already-clear changes that only need implementation.
+description: Transform vague application requirements, fragmented evidence, and unfamiliar business domains into reviewed, traceable, implementation-ready specifications. Use for new or brownfield applications when business outcomes, terminology, policies, workflows, integrations, non-functional requirements, or acceptance criteria are materially unclear. Do not use for small developer-tooling tasks, routine refactors, or already-clear changes that only need implementation.
 ---
 
 # Discover and Specify
