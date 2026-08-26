@@ -1,6 +1,6 @@
 ---
 name: discover-and-specify
-description: Transform vague application requirements, fragmented evidence, and unfamiliar business domains into reviewed, traceable, implementation-ready specifications. Use for new or brownfield applications when business outcomes, terminology, policies, workflows, integrations, non-functional requirements, or acceptance criteria are materially unclear. Do not use for small developer-tooling tasks, routine refactors, or already-clear changes that only need implementation.
+description: Transform vague requirements, fragmented evidence, and complex or unfamiliar business domains into reviewed, traceable, implementation-ready specifications. Use when the work involves discovering an application domain from documents, source code, schemas, APIs, processes, policies, or stakeholder knowledge; establishing shared terminology and bounded contexts; interviewing users iteratively; reconciling contradictions; deriving functional and non-functional requirements; defining testable acceptance criteria; or revising an existing specification as understanding changes. Also use for brownfield applications whose observed behavior, intended business rules, and stakeholder expectations may differ. Do not use for small developer-tooling tasks or an already-clear, self-contained change that only needs implementation.
 ---
 
 # Discover and Specify
