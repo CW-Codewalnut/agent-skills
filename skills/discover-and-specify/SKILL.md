@@ -1,11 +1,11 @@
 ---
 name: discover-and-specify
-description: Transform vague requirements, fragmented evidence, and complex or unfamiliar business domains into reviewed, traceable, implementation-ready specifications. Use when Codex must discover a domain from documents, source code, schemas, APIs, processes, policies, or stakeholder knowledge; establish shared terminology and bounded contexts; interview a user iteratively; reconcile contradictions; derive functional and non-functional requirements; define testable acceptance criteria; or revise an existing specification as understanding changes. Also use for brownfield systems whose observed behavior, intended business rules, and stakeholder expectations may differ. Do not use for an already-clear, self-contained change that only needs implementation.
+description: Discover and specify uncertain requirements for applications and substantial application features by researching domain evidence, resolving stakeholder decisions, modeling workflows and rules, and producing reviewed, traceable, implementation-ready specifications. Use for new or brownfield application work where business outcomes, terminology, policy, actors, integrations, exceptions, non-functional requirements, or acceptance criteria remain materially unclear. Do not use for small developer-tooling tasks, routine refactors, or already-clear changes that only need implementation.
 ---
 
 # Discover and Specify
 
-Convert uncertain intent and scattered domain knowledge into an evidence-backed specification. Treat discovery as an iterative model-building process, not a questionnaire.
+Convert uncertain application intent and scattered domain knowledge into an evidence-backed specification. Treat discovery as an iterative model-building process, not a questionnaire.
 
 Do not implement the solution while discovery is active. Finish with an approved specification or an explicit record of what prevents approval.
 
@@ -15,14 +15,13 @@ Do not implement the solution while discovery is active. Finish with an approved
 - Read [artifact-templates.md](references/artifact-templates.md) before creating or substantially restructuring specification artifacts.
 - Read [measurement-tracing.md](references/measurement-tracing.md) when classifying product-usage or service-experience tracing, defining a measurement contract, or assessing whether outcomes can be evaluated.
 - Read [readiness-scoring.md](references/readiness-scoring.md) before calculating, reporting, or using the Requirements Readiness Score as an exit criterion.
-- Read the [leave application example](examples/leave-application-system/SPEC.md) only when a concrete worked package or behavioral-validation reference is useful; do not copy its domain policy into unrelated specifications.
 
 ## Operating principles
 
 1. Investigate facts available from authorized sources; ask the user for decisions, intent, priorities, and inaccessible knowledge.
 2. Distinguish observed behavior from desired behavior. Existing code or process is evidence, not automatically the requirement.
 3. Label every material statement as confirmed, assumed, hypothesized, conflicted, or unresolved until its status is known.
-4. Ask the highest-impact question first. Ask one decision question per turn by default and include a recommended answer with rationale.
+4. Model dependencies among unresolved decisions. Ask from the current decision frontier: the highest-impact questions whose prerequisites are already settled.
 5. Prefer scenarios, examples, counterexamples, and state transitions over abstract agreement.
 6. Trace requirements to business outcomes, domain rules, evidence, or explicit stakeholder decisions.
 7. Give every production capability basic operational observability, but require deeper product-usage or service-experience tracing only when it supports a named outcome, risk, or decision.
@@ -31,12 +30,16 @@ Do not implement the solution while discovery is active. Finish with an approved
 
 ## Interactive interviewing
 
-When an available structured user-question tool can present selectable answers, use it for the next decision questions. Tool names and availability vary by client or mode; `request_user_input` is one possible capability. Never depend on a particular tool name, switch modes solely to obtain it, or stop discovery because it is unavailable. Fall back to concise questions in normal chat.
+When the host provides a structured-question capability that can present selectable answers, use it for suitable decision questions. Tool names and availability vary by host and mode. Never depend on a particular capability, switch modes solely to obtain it, or stop discovery because it is unavailable. Fall back to the same concise questions in normal chat.
 
-- Ask one high-impact decision by default. Batch up to three questions when they are independent, share enough context to answer together, or the user asks to move faster.
+- Maintain a lightweight dependency map for material unresolved decisions. This may be a short list or tree; do not create a separate artifact unless it improves reviewability.
+- Recompute the decision frontier after material evidence or answers change. A question belongs to the frontier only when its factual and decision prerequisites are settled.
+- Resolve factual prerequisites from authorized evidence where possible. Ask the user for decisions, intent, priorities, inaccessible facts, and authority-dependent knowledge.
+- Ask one high-impact frontier decision by default and include a recommended answer with rationale. Batch up to three frontier questions when they are independent, share enough context to answer together, or the user asks to move faster.
 - Provide two or three mutually exclusive choices when the decision space is known. Put the recommended choice first and explain its consequence or tradeoff briefly.
 - Do not force selectable answers when the user must supply evidence, a factual value, a document, nuanced policy language, or an answer outside the known options; use open chat instead.
-- Do not batch dependent questions whose later choices change based on an earlier answer.
+- Do not ask or batch questions whose answers depend on an unresolved prerequisite. Leave those questions for a later frontier.
+- After asking frontier questions, wait for the user's answers before resolving decisions downstream of them.
 - Treat structured answers exactly like chat answers: record provenance, test material implications, update affected artifacts, and recalculate readiness only when the evidence changes a scored dimension.
 
 ## Workflow
@@ -103,13 +106,15 @@ Do not force a software design onto the domain model. Model business meaning fir
 Repeat until the readiness threshold and convergence gates pass:
 
 1. Summarize the current understanding and material uncertainty.
-2. Rank gaps by impact on scope, architecture, business correctness, safety, or acceptance testing.
-3. Resolve the highest-impact discoverable gap through evidence.
-4. For a decision gap, ask one concise question with concrete options and a recommendation. Use a structured user-question tool when available and suitable; otherwise ask in chat. Batch independent questions only under the interactive-interviewing rules.
-5. Test the answer with an example, counterexample, edge case, or failure scenario when useful.
-6. Update the domain model, ledger, decisions, scenarios, and specification.
-7. Identify contradictions introduced or resolved by the new information.
-8. Recalculate readiness when the update materially changes a scored dimension, and use the largest evidence-backed score gap to help select the next discovery target.
+2. Update dependencies among material open decisions and recompute the current frontier.
+3. Rank frontier decisions and discoverable factual gaps by impact on scope, architecture, business correctness, safety, or acceptance testing.
+4. Resolve the highest-impact discoverable factual gap through authorized evidence.
+5. For a frontier decision, ask one concise question with concrete options and a recommendation. Use the host's structured-question capability when available and suitable; otherwise ask in chat. Batch independent frontier questions only under the interactive-interviewing rules.
+6. Wait for the user's answer before resolving downstream decisions.
+7. Test the answer with an example, counterexample, edge case, or failure scenario when useful.
+8. Update the domain model, ledger, decisions, scenarios, and specification.
+9. Identify contradictions introduced or resolved by the new information.
+10. Recalculate readiness when the update materially changes a scored dimension, and use the largest evidence-backed score gap to help select the next discovery target.
 
 Do not repeatedly ask the user to confirm low-risk details. Make a labeled, reversible assumption and continue when its impact is low.
 
