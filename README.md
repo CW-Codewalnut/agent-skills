@@ -58,6 +58,35 @@ Features:
 - Produces non-technical documentation readable by product owners, new developers, and coding agents
 - Covers user flows, business rules, API dependencies, cross-module interactions, analytics, and tech debt
 
+### story-readiness
+
+Assess an epic or user story at refinement and certify whether it is ready for implementation — before a developer picks it up. Scores five dimensions and applies the Basic/Outcome/Diagnostic measurement ladder as a hard gate, then rewrites the gaps into paste-ready story text.
+
+Use when:
+
+- "Is this story ready?"
+- "Refine this ticket"
+- "Can a dev pick this up?"
+- "Check definition of ready"
+- "Score this user story"
+
+Scoring dimensions:
+
+- **Problem & Outcome** (20%) — who it is for, what changes for them, why now, what is out of scope
+- **Acceptance Criteria** (25%) — testable and binary, failure paths covered, complete against the outcome
+- **Measurability** (25%) — Basic / Outcome / Diagnostic declared at the levels the story type demands
+- **Scope & Dependencies** (15%) — one deliverable, sized to fit, dependencies named
+- **Technical Clarity & Risk** (15%) — surfaces, contracts, non-functional needs, rollout
+
+Features:
+
+- Reads the codebase to check the story against reality — finds the queue the author did not mention, the event that already exists, the failure path that is currently silent
+- Classifies the story first, so dimensions that do not apply are marked N/A rather than padding the score
+- Handles epics on their own terms — outcome named, decomposition complete, funnel spanning the child stories
+- Re-certifies on a second run, verifying closed gaps against the story text rather than the claim
+- Hard gates that override the average — a missing person id or an uninstrumented async boundary fails regardless of total
+- Produces a `readiness.md` report plus paste-ready acceptance criteria, a measurement block, and a contract entry stub
+
 ## Installation
 
 Refer to the [skills.sh docs](https://skills.sh/docs) for setup instructions.
@@ -80,6 +109,10 @@ Score my PR
 
 ```
 /kt-doc src/features/checkout
+```
+
+```
+Is this story ready for implementation?
 ```
 
 ## Skill Structure
