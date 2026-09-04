@@ -122,6 +122,12 @@ Read these for calibration on depth and on question restraint. The failure mode 
 
 **Validates:** CP3 is N/A with a reason and generates no UI questions. Both agreement records carry all three fields — who, what exactly, and when — so the verdict holds. A record reading "tech lead approved" would not have.
 
+The three fields need not be a quotation or live in one grammatical clause. For example,
+"Platform scheduler, owned by Priya Nair, invokes `purgeExpiredReceipts` daily; schedule and
+ownership confirmed in ARC-587 on 2026-09-01" is Confirmed requirement content: it names the
+accountable owner, the exact commitment and the dated record. Do not turn it back into a Proposed
+assumption merely because the ticket paraphrases the decision.
+
 ---
 
 ## E. A frontend/backend integration with an unclear contract
