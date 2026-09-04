@@ -83,9 +83,9 @@ ideal:
   expected_estimateability: "Conditional"
   expected_change_classification: "Full-stack integration"
   expected_checkpoints:
-    cp1_requirements: { status: "Clear", evidence: "Confirmed — eight binary ACs, explicit non-goals, compliance rule attributed" }
+    cp1_requirements: { status: "Clear", evidence: "Confirmed — nine binary ACs, explicit trigger timing and non-goals, compliance rule attributed" }
     cp2_contracts:    { status: "Clear", evidence: "Confirmed — the full contract is transcribed in the requirement and confirmed by the bureau's integration lead with a date; no external attachment is relied on", availability: "sandbox exists; production 2026-09-15" }
-    cp3_designs:      { status: "Clear", evidence: "Confirmed — frame reviewed 2026-08-31 and its six states transcribed into the ticket" }
+    cp3_designs:      { status: "Clear", evidence: "Confirmed — frame reviewed 2026-08-31 and its seven states transcribed into the ticket" }
     cp4_architecture: { status: "Clear or Needs confirmation", evidence: "Confirmed from the requirement; no repository to verify against" }
     cp5_standards:    { status: "Needs confirmation", evidence: "no repository access; non-blocking because convention discovery is routine start-of-work here" }
     cp6_tests:        { status: "Clear", evidence: "Confirmed — scenarios mapped, contract test named" }

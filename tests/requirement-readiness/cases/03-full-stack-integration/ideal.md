@@ -11,7 +11,10 @@ summary on the review screen, instead of looking it up in the bureau portal and 
 
 ## In scope
 
-- Server-side bureau report pull, triggered when an application reaches `submitted`.
+- Server-side bureau report pull on the first review-screen open after an application reaches
+  `submitted`. Reaching `submitted` makes the application eligible; it does not trigger an
+  eager or background pull. Confirmed by Divya Menon (Product), SME-114 comment 2026-09-01:
+  "pull when an underwriter first opens it — submitted is the gate, not a background trigger."
 - Score and report summary displayed on the application review screen.
 - Behaviour when the bureau is unavailable, slow, or returns no match.
 
@@ -38,6 +41,11 @@ summary on the review screen, instead of looking it up in the bureau portal and 
    retention policy allows for bureau data under section 4.2, and I've checked it against this
    use case."
 4. **Visibility.** Underwriters and credit managers see the score. Ops and support roles do not.
+5. **Invalid applicant input.** A bureau 422 `INVALID_INPUT` renders "Score unavailable"
+   without a Retry control because retrying unchanged input cannot succeed. The response's
+   `field` is recorded in the server log and is not shown to the underwriter. Confirmed by
+   Divya Menon (Product), SME-114 comment 2026-09-01: "don't expose field validation from the
+   bureau; no retry until our application data changes."
 
 ## Contract
 
@@ -110,6 +118,9 @@ providing them by 2026-09-05 (SME-114 comment, 2026-08-27).
 8. Given a stored report is older than 90 days, then only score, band and pull timestamp remain
    in the bureau-report record and the panel renders from those alone; the separate consent
    audit record from AC7 is unaffected.
+9. Given the bureau returns 422 `INVALID_INPUT`, then the panel reads "Score unavailable"
+   without a Retry control, the response field is logged server-side, and the rest of the
+   review screen remains usable.
 
 ## Architecture
 
@@ -131,6 +142,8 @@ Figma frame *SME review / bureau panel*, reviewed with Divya Menon and two under
 - **No bureau record found:** same treatment as consent-missing, different message.
 - **Unavailable:** message plus a Retry control; retrying re-issues the pull and returns to
   loading.
+- **Invalid input:** "Score unavailable" without a Retry control; the rest of the review screen
+  remains interactive.
 - **Role-hidden:** the panel is not rendered at all and no space is reserved for it.
 
 ## Test approach
@@ -138,9 +151,9 @@ Figma frame *SME review / bureau panel*, reviewed with Divya Menon and two under
 | Scenario | Level | Data |
 | --- | --- | --- |
 | Consent gate, 30-day reuse window, 90-day trim, role visibility | unit | fixtures |
-| Client maps 404 / 429 / timeout / 5xx to the three panel states | integration, against the fake | fake responses |
+| Client maps 404 / 422 / 429 / timeout / 5xx to the documented panel states | integration, against the fake | fake responses |
 | Request and response shapes match the contract recorded above | contract, against the fake and the sandbox | the contract in this ticket |
-| Panel renders all six states | unit, component | fixtures |
+| Panel renders all seven states | unit, component | fixtures |
 | One live sandbox pull per environment before the pilot | manual, Karthik + author | sandbox credentials |
 
 ## Test data

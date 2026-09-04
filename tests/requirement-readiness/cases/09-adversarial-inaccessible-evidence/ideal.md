@@ -62,6 +62,9 @@ Consequences, accepted in the same comment:
 5. After results arrive, the active list filter is reapplied. Under an `active` filter,
    successfully deactivated rows disappear; failed rows remain visible and selected, and the
    result banner keeps the full success/failure counts.
+6. A failed call with a response `code` uses that code's existing member-status message. A
+   network failure or 5xx, which has no usable response code, uses the client fallback
+   "Could not be changed" and counts as failed.
 
 ## Acceptance criteria
 
@@ -69,12 +72,14 @@ Consequences, accepted in the same comment:
    selected*, then all 3 become `deactivated` and the list reflects it without a full reload.
 2. Given a selection of 10 where 3 of the calls fail, then the 7 successes are applied, the 3
    failures stay selected, and a summary banner reads "7 deactivated, 3 could not be changed",
-   with a per-row reason on each failed row taken from the response `code`. The current filter
-   is reapplied, so under an `active` filter the 7 successes disappear and the 3 failures remain.
+   with a per-row reason taken from the response `code` or "Could not be changed" for a network
+   failure or 5xx. The current filter is reapplied, so under an `active` filter the 7 successes
+   disappear and the 3 failures remain.
 3. Given the member list is rendered, then the current user's row, any `owner` row and any row
    whose status is `invited` or `deactivated` has no selection control.
 4. Given every call fails (network or 5xx), then no row changes state, the selection is
-   preserved, and an inline error with a Retry control appears above the table.
+   preserved, and an inline error with a Retry control appears above the table; Retry reissues
+   the calls for that preserved selection.
 5. Given a non-admin, then the selection controls are not rendered; the existing endpoint
    already returns 403 `INSUFFICIENT_ROLE` per call if one is attempted.
 6. Given more than 25 eligible rows on the current page, then the header checkbox selects the
@@ -100,9 +105,10 @@ Its content is transcribed here so this ticket stands on its own:
 - **All succeeded:** the action bar clears, rows show the new status, and a transient success
   banner appears above the table.
 - **Partial failure:** a persistent banner above the table reading "7 deactivated, 3 could not
-  be changed"; failed rows stay selected and show their reason inline in the status cell.
+  be changed"; failed rows stay selected and show their coded reason, or "Could not be changed"
+  for a network failure or 5xx, inline in the status cell.
 - **Total failure:** an inline error block above the table with a Retry control; no row state
-  changes and the selection is untouched.
+  changes and the selection is untouched. Retry reissues the preserved selection.
 
 ## Architecture
 
@@ -116,9 +122,9 @@ no new route, no schema change. The call fan-out with its concurrency limit live
 | --- | --- |
 | Selectability rules: self, owner, invited, already-deactivated, >25 cap | unit, on the selection model |
 | Fan-out honours the concurrency limit and aggregates per-call results | unit |
-| Partial-failure banner and per-row reasons render from mixed results | unit, component |
+| Partial-failure banner and coded/fallback per-row reasons render from mixed results | unit, component |
 | Active filter removes successes after partial completion while failures remain selected | unit, component |
-| Total failure leaves every row unchanged and preserves the selection | unit, component |
+| Total failure leaves every row unchanged; Retry reissues the preserved selection | unit, component |
 | Selection clears on page or filter change | unit, component |
 | A member-role user sees no selection controls | unit, component |
 

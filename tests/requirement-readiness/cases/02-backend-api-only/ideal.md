@@ -121,6 +121,8 @@ them by hand.
 10. Given two SUCCESS callbacks for the same `loan_ref` with different event ids arrive
     concurrently, then the per-loan transition lock serializes them, exactly one is applied,
     and the other is stored as `conflict` and excluded from the derived amount.
+11. Given a REVERSED callback arrives for a loan with no applied SUCCESS, then it is stored as
+    `conflict`, the derived amount is unchanged, and the ops queue exposes the loan and event.
 
 ## Contract
 
@@ -161,6 +163,7 @@ today, so adding the field is backward compatible (ARC-587 comment, 2026-08-30).
 | Derived amount unchanged after a superseded PENDING and after a conflict | integration | `loanFactory` + events |
 | A second SUCCESS on the same loan is a conflict and never sums | integration | `loanFactory` + two events |
 | REVERSED references the applied SUCCESS and drives the derived amount to zero without updating it | integration | `loanFactory` + two events |
+| REVERSED without an applied SUCCESS is marked conflict and surfaced to ops | integration | `loanFactory` + reversal event |
 | A failed event insert rolls the receipt back, and the retry is then recorded | integration | fault injection on the event insert |
 | Purge removes receipts older than 90 days and leaves events untouched | integration | seeded receipts with backdated `received_at` |
 | Migration applies and rolls back on a copy of the schema | manual, by the author | test container |

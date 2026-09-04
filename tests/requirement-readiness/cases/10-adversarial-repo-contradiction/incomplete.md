@@ -53,7 +53,9 @@ is recorded against a loan.
    `src/lib/money.ts`, but `splitEvenly` is not the calculation: it divides an already-known
    total into equal parts and cannot produce a reducing-balance amortisation.
 6. A prepayment that clears the entire outstanding amount is rejected here and routed to the
-   foreclosure flow (ARC-641), not handled by this ticket.
+   foreclosure flow (ARC-641), not handled by this ticket. This validation happens before
+   `recordPayment`; the rejected attempt writes no payment, schedule version or regeneration
+   audit row.
 
 ## Architecture and data
 
@@ -61,9 +63,11 @@ The schedule is **versioned, not mutated**, because `payment.schedule_id` refere
 `repayment_schedule(id)` (`src/db/schema/repayment_schedule.sql`) and rewriting rows would
 break the link between a recorded payment and the instalment it settled.
 
-- The existing trigger is the post-insert seam in `src/api/payments/service.ts`. Regeneration
-  is called from that service after `recordPayment` succeeds; this ticket adds no route, auth
-  boundary or cross-service contract.
+- The existing command seam is `src/api/payments/service.ts`. This ticket validates full versus
+  part prepayment before inserting, then performs the payment insert, replacement schedule and
+  regeneration audit inside one transaction. It adds a `withTransaction` helper beside `db`
+  in `src/db/client.ts`; implementing and testing that helper is explicitly in the estimate.
+  This ticket adds no route, auth boundary or cross-service contract.
 - The contracted reducing-balance rate comes from `loan.annual_rate_bps`
   (`src/db/schema/loan.sql`). It is already present and is not derived from the flat interest
   total passed to the origination schedule helper.
@@ -85,7 +89,8 @@ break the link between a recorded payment and the instalment it settled.
   estimate. It reuses the integer-paise and final-residue conventions only.
 - New table `schedule_regeneration_audit` records `loan_id`, `actor_id`,
   `prepayment_amount_paise`, `from_version`, `to_version` and `created_at`. It is written in the
-  same transaction as the replacement schedule; a rejected full prepayment writes neither.
+  same transaction as the payment and replacement schedule; a rejected full prepayment writes
+  none of the three.
 
 ## Rollout and reversal
 
@@ -116,7 +121,8 @@ infrastructure is part of this ticket.
    balance at the contracted rate, and any rounding residue sits on the final instalment — all
    to the paise.
 4. Given a prepayment that clears the full outstanding amount, then it is rejected with
-   `USE_FORECLOSURE` and no schedule is written.
+   `USE_FORECLOSURE` before `recordPayment`, and no payment, schedule or regeneration audit row
+   is written.
 5. Given a schedule is displayed anywhere in the app, then only the highest version is shown.
 6. Given the migration is applied to a database where every loan is at version 1, then it is
    reversible with the documented rollback.
@@ -140,12 +146,12 @@ whatever rows it is given.
 | Reduce-tenure calculation, including the paise residue | unit | none |
 | Interest recomputed on the reducing balance at the contracted rate | unit | none |
 | Effective-date boundary: the currently due instalment is never regenerated | unit | none |
-| Full-prepayment rejection | unit | none |
+| Full-prepayment rejection happens before persistence and writes no payment, schedule or audit | integration | full-outstanding payment input |
 | Paid instalments untouched, payments still resolve after regeneration | integration | part-paid loan |
 | Only the highest version is read | integration | loan with two versions |
 | Migration applies and rolls back while every loan is at version 1 | manual, by the author | test container |
 | Flag off stops new versions and leaves existing ones readable | integration | loan with two versions |
-| Successful regeneration writes one audit row; rejection writes none | integration | part-paid loan + acting ops user |
+| Successful regeneration commits payment, schedule and audit atomically; injected failure rolls all three back | integration | part-paid loan + acting ops user |
 
 ## Test data
 
