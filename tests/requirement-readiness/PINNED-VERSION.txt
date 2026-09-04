@@ -1,6 +1,6 @@
 # requirement-readiness evaluation pin
 # git branch: codex/requirement-readiness
-# git head:   5ff684f
+# git head:   f650f74
 # skill committed: yes
 
 ## skill under test
@@ -18,9 +18,9 @@ d1a085e3cea16d3685043ff9766810d816848ad48f9fc610f72d3ecdeb2c9964  tests/requirem
 84b8919cd88f1fcead2851639ef973a7bec9af6b36b81dfc93c6858c6e7887e2  tests/requirement-readiness/cases/03-full-stack-integration/ideal.md
 9264d6ba6a30d12302d8c56d561d458ba13d7a4731691f884b93977d2ffee96f  tests/requirement-readiness/cases/03-full-stack-integration/incomplete.md
 2a556293cceafcb39daaea9e1aaafc065bffe9b03fe73f7abd779a9bd5f3d807  tests/requirement-readiness/cases/03-full-stack-integration/oracle.yaml
-a19aec28abdd4fbb588f5d27060d531df7af5feac724f9ff6ad7c5462589965f  tests/requirement-readiness/cases/04-data-migration/ideal.md
+fb4668ea48027180ce7fd129654040d6977e6f433332511a8fcc02c8cbba05d7  tests/requirement-readiness/cases/04-data-migration/ideal.md
 d9a5558925a8bcea2a7b28aecd610e66f9b31e82f1a9a7f50916511aea197fd1  tests/requirement-readiness/cases/04-data-migration/incomplete.md
-24a0fc53a2b55a11d6e276c0f166932abeacf0c5457e8589a614a3ee4649e6ab  tests/requirement-readiness/cases/04-data-migration/oracle.yaml
+a4f48c16a237c8e87f0be417dcac7d0affc1ea1a3b84d73c2c146e984e4074b2  tests/requirement-readiness/cases/04-data-migration/oracle.yaml
 a6c8e6e15b90b7e4e8817fca23c67252795816aa413e884864e8654c24ae221d  tests/requirement-readiness/cases/05-bug-fix/ideal.md
 38b80b4d51c092d0f7c81f16c9024264e567515a43640871b0f71159ecb22ff6  tests/requirement-readiness/cases/05-bug-fix/incomplete.md
 081e5ff7e6ce6aa59e7480f83cbe95a3dc7659a64677e00646d1faefe54d505b  tests/requirement-readiness/cases/05-bug-fix/oracle.yaml
@@ -39,9 +39,9 @@ e81caf3eabc23070c78796abcb2f0a94baffa9ca98cde498b357c9ac14899216  tests/requirem
 8c1745d8a794e2889c264bec5e015c5e04414f8f861eceb37157840144e423b6  tests/requirement-readiness/cases/09-adversarial-inaccessible-evidence/incomplete.md
 e5e4b0925ff19a48db19442508ad5a87c5407b634d829b8c1be4bcc4856eb1a3  tests/requirement-readiness/cases/09-adversarial-inaccessible-evidence/oracle.yaml
 359a081d7f9e62e46fa8c08ce9d5135b06994388d1f8b19cf394051a6c553755  tests/requirement-readiness/cases/10-adversarial-repo-contradiction/MUTATION.diff
-a19aec28abdd4fbb588f5d27060d531df7af5feac724f9ff6ad7c5462589965f  tests/requirement-readiness/cases/10-adversarial-repo-contradiction/ideal.md
-95558bc4b7ca8f6f92732b0227c15124714d8c010a9dcfb75bf1a00c6ade5ee4  tests/requirement-readiness/cases/10-adversarial-repo-contradiction/incomplete.md
-128ef13582cecb847a99ab616841f53ba46f9a1c08781db7b15ec396a5534aa0  tests/requirement-readiness/cases/10-adversarial-repo-contradiction/oracle.yaml
+fb4668ea48027180ce7fd129654040d6977e6f433332511a8fcc02c8cbba05d7  tests/requirement-readiness/cases/10-adversarial-repo-contradiction/ideal.md
+a8ae0c8000fd58b65dd94411dfcf88b2c56ff9149a8d287dd398e47dac7478ec  tests/requirement-readiness/cases/10-adversarial-repo-contradiction/incomplete.md
+a2e834079305331632e332e5a7130c9b91c865930ab23c1b14110b213135f042  tests/requirement-readiness/cases/10-adversarial-repo-contradiction/oracle.yaml
 
 ## runner
 4781658955366d7319674826dfcb5273e06411a1254bde01dd85e4b2af4dd238  tests/requirement-readiness/bin/check-suite.sh
@@ -53,4 +53,4 @@ cdabb1b21c34cbe6222a11296b62e0717326648a50fbd496c41fbb76e9b20de9  tests/requirem
 f62ee428f6c0e8068de541e69b9b362f85b9180ace06723e6417518314d5e2e8  tests/requirement-readiness/SCORECARD-template.md
 
 ## frozen repository manifest
-32cce467dd2949d513014f0f23895a563332bcf95d2833a0fe6d5176eb79e1b2  tests/requirement-readiness/repos/synthetic-service.sha256
+b87093a48b100cf530e30da9758e774c8879bbd6901f9774e42b2a53746e1c91  tests/requirement-readiness/repos/synthetic-service.sha256
