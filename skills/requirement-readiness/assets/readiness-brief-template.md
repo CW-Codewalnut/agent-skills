@@ -43,7 +43,7 @@
 
 ## Decisions needed
 
-{{Grouped by owner. Each question carries a proposed answer where one exists, and one line on why the answer matters. Never answered here.}}
+{{Omit this section when there is no material open decision. Otherwise group by owner, with at most five material decision groups. Each question carries a proposed answer where one exists and one line on what changes based on the answer. Do not ask stakeholders to choose ordinary implementation mechanisms. Never answer the questions here.}}
 
 **For {{owner}}:**
 
@@ -60,6 +60,8 @@
 | Scenario | Level | Setup required | Source |
 | --- | --- | --- | --- |
 | {{...}} | {{unit / integration / contract / e2e / manual}} | {{...}} | {{exists at path / generable — how / depends on NAME}} |
+
+{{Use synthetic or redacted data. Never request customer data, production PII, secrets or credentials in the brief.}}
 
 ## Deferred details
 

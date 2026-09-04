@@ -25,7 +25,9 @@ summary on the review screen, instead of looking it up in the bureau portal and 
 ## Business rules
 
 1. **Consent.** A pull happens only when the application carries a recorded bureau-consent
-   record (applicant id, timestamp, channel). Confirmed by Rekha Iyer (Compliance),
+   record (applicant id, timestamp, channel). The consent record is stored separately from the
+   bureau report, linked by application id, and retained for audit for seven years. Confirmed
+   by Rekha Iyer (Compliance),
    2026-08-29, in the SME-114 comment: "no consent record, no pull — this is a hard gate, and
    the consent record must be retrievable for audit for seven years."
 2. **One pull per application per 30 days.** A repeat view reuses the stored report. Pulls are
@@ -103,9 +105,11 @@ providing them by 2026-09-05 (SME-114 comment, 2026-08-27).
    shown with its original pull timestamp and no new call is made.
 6. Given a user in an ops or support role, then the panel is not rendered and the API returns
    403.
-7. Given a pull succeeds, then the `consent_ref` used is recorded alongside the report.
+7. Given a pull succeeds, then a separate audit record stores the application id, `consent_ref`
+   and pull timestamp and remains retrievable for seven years.
 8. Given a stored report is older than 90 days, then only score, band and pull timestamp remain
-   and the panel renders from those alone.
+   in the bureau-report record and the panel renders from those alone; the separate consent
+   audit record from AC7 is unaffected.
 
 ## Architecture
 

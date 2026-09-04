@@ -34,7 +34,7 @@ Look for the nearest equivalent implementation (this alone often settles checkpo
 
 While on the affected path, inspect for authorization, money, sensitive data, public contracts, migrations, asynchronous boundaries, material data volume, accessibility-sensitive interaction, compatibility, rollout and reversal concerns. Surface only those actually relevant, inside the checkpoint they belong to. Do not raise them as a separate list.
 
-Grounding closes gaps as well as opening them, but it only ever proves current state. If there is no repository access, or the code does not exist yet, say so in the brief and mark which checkpoints were assessed from the supplied material alone.
+Grounding closes gaps as well as opening them, but it only ever proves current state. Treat negative searches carefully: **not found in the inspected repository is not proof that a referenced surface does not exist** unless the repository is known to be complete for that surface or directly contradicts the claim. Otherwise record the fact as Unverified and obtainable, and raise it only when resolving it could materially change this work. A partial repository, or no repository access, is never a blocker by itself. Say which checkpoints were assessed from supplied material alone.
 
 **3. Classify the change** and determine which checkpoints apply.
 
@@ -48,7 +48,7 @@ Grounding closes gaps as well as opening them, but it only ever proves current s
 | Copy / config / flag | Light | N/A | Where it renders | N/A | Yes | Light | N/A |
 | Spike | What question must it answer, timebox, closing artefact | N/A | N/A | N/A | Light | N/A | As needed |
 
-State the classification in one line. It supplies the default depth and N/A choices; grounding can reactivate a checkpoint when the affected path reveals a relevant boundary or risk.
+State the classification in one line. Classify the **requested scope**, not a larger solution the skill could invent. Grounding may reactivate a checkpoint when positive Observed or Confirmed evidence reveals a relevant boundary or risk; it does not reclassify the change merely because an alternative implementation is possible or an expected file was not found. Change the classification only when the requirement or repository positively establishes that the requested scope itself is different.
 
 **4. Assess the seven checkpoints** against the decision rules below.
 
@@ -56,9 +56,11 @@ State the classification in one line. It supplies the default depth and N/A choi
 
 Question discipline — questions cost someone else's attention:
 
-- One grouped round, grouped by who answers. Ask the smallest set that can change the verdict. If more than five material decisions remain, recommend a conversation or split rather than a questionnaire.
+- One grouped round, grouped by who answers. Ask the smallest set that can change the verdict. A well-prepared requirement with no material gap gets **zero questions**; do not ask stakeholders to reconsider Confirmed criteria or designs.
+- Ask at most five material decision groups. If more remain, recommend a conversation or split and give a maximum of five agenda themes rather than enumerating every question.
 - Ask closed questions carrying a proposed answer. "The export applies the active filters and covers all matching orders, not just the current page — confirm?" can be answered with *yes* while walking to a meeting. "How should the export handle filters?" cannot.
 - Every question states what changes based on the answer. If nothing changes, delete it.
+- Do not route ordinary implementation choices to product or business owners: file placement, helper names, index choice, test-harness mechanics and similar details stay Deferred unless the answer changes a contract, dependency, intended behaviour or the estimate meaningfully.
 
 **6. Derive the verdict** from the rules below. Nothing is judged twice.
 
@@ -78,6 +80,8 @@ All determinism lives here. Every invocation needs these.
 
 Toast wording is Deferred. Whether an export covers the current page or all matching rows is material — it changes the query, the contract, the timeout behaviour and the estimate.
 
+Apply the test to discoveries made by the skill too. Repository findings do not become stakeholder questions merely because they were discovered during grounding. If a Confirmed requirement already lets the developer choose among equivalent implementation mechanisms, record the choice as Deferred or omit it.
+
 ### Evidence
 
 | Level | Meaning |
@@ -92,14 +96,14 @@ Four rules:
 1. **Observed evidence proves current state, not intended business behaviour.** It can establish facts about existing architecture, conventions, contracts, tests, fixtures and environments. It cannot by itself establish intended behaviour, desired interaction, a future contract, acceptance criteria or approval. A checkpoint can be Clear on Observed evidence only when no material intended-state decision remains; checkpoint 1 always requires Confirmed evidence.
 2. **Proposed and Unverified evidence can never support Clear.** A drafted contract is a suggestion. A Figma link that would not open is not a design. Unverified evidence is Needs confirmation when it can be obtained or safely replaced; it is Blocked when no safe substitute exists and the missing evidence could change the approach. Use Not assessed only when a named upstream blocker makes the checkpoint premature.
 3. **Agreement must record who agreed, what exactly was agreed, and when or where.** All three. "The PO approved it" satisfies the first and fails the second, which is how an approval survives that nobody can restate. Silence is not agreement, and the skill never marks its own proposal, contract or prototype as agreed.
-4. **Never reconcile Confirmed and Observed evidence silently.** First determine whether the requirement explicitly intends to change the observed behaviour. If it does, the difference is implementation scope. Otherwise record the conflict and apply the materiality test: Blocked when no defensible resolution exists, Needs confirmation when a proposed resolution needs agreement, or Deferred when it cannot meaningfully affect the work.
+4. **Never reconcile conflicting evidence silently**, including Confirmed-versus-Observed and two incompatible Confirmed statements in the same requirement. First determine whether the requirement explicitly intends to change the observed behaviour. If it does, the difference is implementation scope. Otherwise record the conflict and apply the materiality test. It is **Blocking** when the stated plan cannot execute as written or when correcting it changes the approach, contract, dependency or estimate meaningfully — even if the skill can propose a repair. It is Needs confirmation when a bounded resolution needs agreement but implementation can safely proceed on the same core approach, or Deferred when it cannot meaningfully affect the work.
 
 ### Gap classification
 
 | Label | Meaning |
 | --- | --- |
-| **Blocking** | Material, and must be answered before implementation starts |
-| **Assumption** | A proposed answer exists; needs explicit agreement from a named person |
+| **Blocking** | Material and must be answered before implementation starts. A plausible proposed answer does not demote it when a wrong answer would invalidate or materially waste work |
+| **Assumption** | A proposed answer exists, the same core approach can proceed safely and reversibly, and explicit agreement is needed from a named person |
 | **Deferred** | Not material — the developer resolves it while implementing. Recorded so it is a choice, not an oversight |
 | **N/A** | Does not apply |
 
@@ -113,7 +117,7 @@ Four rules:
 | **N/A** | Does not apply |
 | **Not assessed** | Only when a named upstream blocker prevents meaningful assessment. Name the blocker |
 
-Every N/A carries a reason, and normally follows from the change classification rather than from a per-story judgement.
+Every N/A carries a reason and normally follows from the change classification. Preserve that default unless positive Observed or Confirmed evidence shows that the checkpoint applies; missing information or lack of repository access cannot by itself reactivate an N/A checkpoint.
 
 ### Verdict
 
@@ -125,6 +129,8 @@ Every N/A carries a reason, and normally follows from the change classification 
 | No blockers, with explicit agreed assumptions | **Ready with agreed assumptions** |
 | No blockers or assumptions | **Ready** |
 
+A Confirmed requirement decision with a complete agreement record is part of the requirement; it does not automatically remain an assumption. Use **Ready with agreed assumptions** only when the brief still relies on an explicitly labelled assumption after agreement, not merely because well-prepared requirement decisions name who agreed and when.
+
 Immediately after the verdict, state the **shortest path to Ready**: the first concrete action that would change it. This is what distinguishes "needs one confirmation from the PO" from "the upstream service does not exist" without inventing more verdicts, and it is the line developers act on.
 
 ### Estimateability
@@ -135,7 +141,7 @@ Report estimateability independently from the readiness verdict:
 - **Conditional:** the estimate relies on explicit, agreed and bounded assumptions.
 - **Not credible:** an unresolved gap could materially change the work.
 
-A requirement may be Not ready but Credible when it needs a confirmation that does not change the implementation approach. It may not be Ready but Not credible: an unresolved estimate-changing gap is material and prevents Ready. Do not produce a number unless the user explicitly requests one and supplies team-specific context.
+A requirement may be Not ready but Credible when it needs a confirmation that does not change the implementation approach. It may not be Ready but Not credible: an unresolved estimate-changing gap is material and prevents Ready. Missing visibility into a partial or unavailable repository does not make an estimate Not credible unless the missing fact could actually change the work. Do not produce a number unless the user explicitly requests one and supplies team-specific context.
 
 ---
 
@@ -238,6 +244,8 @@ Output the four or five rules that bear on this change: which directory the modu
 **Clear when** every scenario from checkpoint 6 has a feasible data source identified as **exists** (cite the fixture, factory, seed or environment), **generable** (say how), or **depends on someone** (name them). A dependency on someone is Clear only when the provision or access path is confirmed and does not block the start; otherwise it is Needs confirmation or Blocked. Cover representative records, boundary values, the empty state, invalid inputs, roles and permission combinations, feature flag states, third-party sandbox credentials, and access to a suitable environment.
 
 **Typical material gaps:** a test plan with no data to run it against. This is the checkpoint most often skipped and the one that most often turns "done" into "done except I could not verify the failure case". Where a scenario's data depends on another team, it stays visible even when every other checkpoint is Clear.
+
+Never ask the developer or a stakeholder to paste or supply customer data, production PII, secrets or credentials as test material. Ask for a redacted shape, counts and non-sensitive metadata, or a synthetic/minimized reproduction. If secure access to real data is genuinely required, identify the approved access path and its owner without requesting the data in the brief.
 
 **N/A:** when the change requires no data to verify — copy or config validated by inspection.
 
