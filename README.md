@@ -1,6 +1,6 @@
 # Agent Skills
 
-A collection of PR workflow skills for AI coding agents. Skills are packaged instructions that extend agent capabilities.
+A collection of developer workflow skills for AI coding agents. Skills are packaged instructions that extend agent capabilities.
 
 Skills follow the [Agent Skills](https://skills.sh) format.
 
@@ -92,6 +92,8 @@ Features:
 
 Sits downstream of product-management and discovery work: it can consume a PRD or refined requirement where one exists, but never requires one.
 
+See the [detailed operating guide, package map, validation evidence, and known limits](skills/requirement-readiness/README.md).
+
 ## Installation
 
 Refer to the [skills.sh docs](https://skills.sh/docs) for setup instructions.
@@ -124,8 +126,11 @@ Can I start this ticket, or what should I clarify first?
 
 Each skill contains:
 
-- `SKILL.md` — Instructions for the agent
-- `assets/` — Supporting templates and references
+- `SKILL.md` — Agent-facing instructions and source of truth
+- `assets/` — Reusable output templates or files
+- `references/` — Calibration examples and supporting guidance loaded only when relevant
+
+Not every skill needs every supporting directory. A skill-specific `README.md` may provide a human-facing operating and validation guide; it does not replace `SKILL.md`.
 
 ## License
 

@@ -3,6 +3,7 @@
 # skill committed: yes
 
 ## skill under test
+4944436d935d2207418929125e7a0337073ff250816ae635f582fea0d6b786ae  skills/requirement-readiness/README.md
 1700c15e3c538ea707b9ee442871c2b76b7f3582138c898d029c64c50e94243f  skills/requirement-readiness/SKILL.md
 13838b2a018db729050ab1281c8b03333ab9cf37111065df18ab3b455262a16e  skills/requirement-readiness/assets/readiness-brief-template.md
 07c978f4a16ee81d728be30e6e4eabdab5f5b1e0c65be3aa80a4a885e604fbf5  skills/requirement-readiness/references/examples.md
