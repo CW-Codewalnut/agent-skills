@@ -27,12 +27,14 @@ src/api/disbursements/webhook.route.ts partner callback receiver (no idempotency
 src/api/disbursements/service.ts      disbursement event recording
 src/api/exports/route.ts              member CSV export (capped, unstable sort)
 src/api/loans/schedule.service.ts     repayment schedule generation
+src/api/payments/service.ts           payment recording and post-payment seam
 src/features/members/MemberList.tsx   member table, per-row actions
 src/features/members/useMembers.ts    member fetching
 src/features/exports/useExport.ts     export trigger
+src/features/loans/SchedulePanel.tsx  current schedule display
 src/db/schema/*.sql                   tables
 src/db/migrations/*.sql               migration pattern and rollback convention
-src/lib/*.ts                          money, errors, redis, logger
+src/lib/*.ts                          money, errors, redis, logger, flags
 test/factories/*.ts                   member and loan factories
 test/integration/routes.chain.test.ts route registration test
 AGENTS.md, CODEOWNERS                 conventions and ownership

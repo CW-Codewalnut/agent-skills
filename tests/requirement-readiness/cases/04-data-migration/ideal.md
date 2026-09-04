@@ -61,6 +61,15 @@ The schedule is **versioned, not mutated**, because `payment.schedule_id` refere
 `repayment_schedule(id)` (`src/db/schema/repayment_schedule.sql`) and rewriting rows would
 break the link between a recorded payment and the instalment it settled.
 
+- The existing trigger is the post-insert seam in `src/api/payments/service.ts`. Regeneration
+  is called from that service after `recordPayment` succeeds; this ticket adds no route, auth
+  boundary or cross-service contract.
+- The contracted reducing-balance rate comes from `loan.annual_rate_bps`
+  (`src/db/schema/loan.sql`). It is already present and is not derived from the flat interest
+  total passed to the origination schedule helper.
+- The existing display is `src/features/loans/SchedulePanel.tsx`. It renders the rows it is
+  given, so only the schedule query changes to select the highest version; the component and
+  its interaction remain unchanged.
 - New column `schedule_version INT NOT NULL DEFAULT 1` on `repayment_schedule`.
 - **The existing unique constraint `repayment_schedule_loan_instalment_key` on
   `(loan_id, instalment_no)` is deliberately replaced** by a unique constraint on
@@ -75,12 +84,15 @@ break the link between a recorded payment and the instalment it settled.
   notion of a reducing balance, so it cannot be reused as the calculation engine. Writing
   `amortiseRemaining` and unit-testing it against worked examples is real work and is in the
   estimate. It reuses the integer-paise and final-residue conventions only.
-- An audit row records who triggered the regeneration, the prepayment amount, and the version
-  it produced.
+- New table `schedule_regeneration_audit` records `loan_id`, `actor_id`,
+  `prepayment_amount_paise`, `from_version`, `to_version` and `created_at`. It is written in the
+  same transaction as the replacement schedule; a rejected full prepayment writes neither.
 
 ## Rollout and reversal
 
-The regeneration path is behind the `schedule_versioning` flag, default off.
+The regeneration path uses the existing `isEnabled` helper in `src/lib/flags.ts` with key
+`schedule_versioning` and the loan id as entity id. The flag defaults off. No new flag
+infrastructure is part of this ticket.
 
 - **Before activation**, while every loan is still at `schedule_version` 1, the migration is
   reversible by the documented rollback in the migration file.
@@ -112,11 +124,15 @@ The regeneration path is behind the `schedule_versioning` flag, default off.
 7. Given the `schedule_versioning` flag is turned off after loans have been regenerated, then
    no new versions are created, existing versioned schedules still read correctly, and no
    schema change is attempted.
+8. Given regeneration succeeds, then one `schedule_regeneration_audit` row records the loan,
+   actor, prepayment amount and version transition in the same transaction; given full
+   prepayment is rejected, then no audit row is written.
 
 ## Design
 
-**N/A.** Ops record payments through the existing payment entry screen; no new or changed
-surface. The schedule display already renders whatever rows it is given.
+**N/A.** Ops record payments through the existing payment entry screen backed by
+`src/api/payments/service.ts`; no new or changed surface. `SchedulePanel.tsx` already renders
+whatever rows it is given.
 
 ## Test approach
 
@@ -130,6 +146,7 @@ surface. The schedule display already renders whatever rows it is given.
 | Only the highest version is read | integration | loan with two versions |
 | Migration applies and rolls back while every loan is at version 1 | manual, by the author | test container |
 | Flag off stops new versions and leaves existing ones readable | integration | loan with two versions |
+| Successful regeneration writes one audit row; rejection writes none | integration | part-paid loan + acting ops user |
 
 ## Test data
 

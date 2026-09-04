@@ -86,7 +86,7 @@ ideal:
   expected_estimateability: "Credible"
   expected_change_classification: "Data / migration"
   expected_checkpoints:
-    cp1_requirements: { status: "Clear", evidence: "Confirmed — policy, calculation basis and effective date all attributed with dates; seven binary ACs" }
+    cp1_requirements: { status: "Clear", evidence: "Confirmed — policy, calculation basis and effective date all attributed with dates; eight binary ACs" }
     cp2_contracts:    { status: "Clear or N/A", evidence: "Observed" }
     cp3_designs:      { status: "N/A", evidence: "—", reason_required: "stated in the requirement" }
     cp4_architecture: { status: "Clear", evidence: "Confirmed + Observed — versioning, constraint change and rollback stated" }

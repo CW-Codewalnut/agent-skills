@@ -24,7 +24,7 @@ incomplete:
     different size.
   expected_change_classification: "Data / migration"
   expected_checkpoints:
-    cp1_requirements: { status: "Clear", evidence: "Confirmed — policy attributed, seven binary ACs" }
+    cp1_requirements: { status: "Clear", evidence: "Confirmed — policy attributed, eight binary ACs" }
     cp2_contracts:    { status: "Clear or N/A", evidence: "Observed" }
     cp3_designs:      { status: "N/A", evidence: "—" }
     cp4_architecture: { status: "Blocked", evidence: "Confirmed claim contradicted by Observed schema" }
