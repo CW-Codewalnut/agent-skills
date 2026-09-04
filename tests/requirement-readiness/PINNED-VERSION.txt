@@ -1,20 +1,20 @@
 # requirement-readiness evaluation pin
 # git branch: codex/requirement-readiness
-# git head:   2ee6f26
+# git head:   5ff684f
 # skill committed: yes
 
 ## skill under test
-cd4c740dd1d858821c06b8ce6b08fa242e09bfa90c90a48477ca24868e19d801  skills/requirement-readiness/SKILL.md
+3f23a0a357731c79964f3045dbf7fb39db912dd85b6064e21fbbc6a6d9b9ea12  skills/requirement-readiness/SKILL.md
 13838b2a018db729050ab1281c8b03333ab9cf37111065df18ab3b455262a16e  skills/requirement-readiness/assets/readiness-brief-template.md
 661daf4b1bb23365d4f5818b24998c2bedf9837cfbda865fcac58f0652c631da  skills/requirement-readiness/references/examples.md
 
 ## fixtures and oracles
-b5f081f27856edcf78a7f7fd80c014edbe1eda29975e6cd4c63da159bf78219b  tests/requirement-readiness/cases/01-ui-existing-api/ideal.md
+1bb2bf5a999160c51dff15fac432a047f9c64f8b2947109cf4180f220e06c5f8  tests/requirement-readiness/cases/01-ui-existing-api/ideal.md
 b92cab8f0a5b194013e3fc6c1f995c4c14dba056f0c78c07ecea7c657b6c762b  tests/requirement-readiness/cases/01-ui-existing-api/incomplete.md
 23a5406f7517c17111ee305ece67eaede6dc968cce67c0336d617e8e726e71b3  tests/requirement-readiness/cases/01-ui-existing-api/oracle.yaml
-448da21e9c37443e1faf9b78652b13ac7b87481cc2bb21a2857dc48e897a9285  tests/requirement-readiness/cases/02-backend-api-only/ideal.md
+3846bf145311505bfb498c8ece2600cc973163aa8910bd7b0fa700e92fb21b3d  tests/requirement-readiness/cases/02-backend-api-only/ideal.md
 d1a085e3cea16d3685043ff9766810d816848ad48f9fc610f72d3ecdeb2c9964  tests/requirement-readiness/cases/02-backend-api-only/incomplete.md
-73501465e8270479afc740c3e5e5bf586c87613eec8fecb3eaf5a776e42d5522  tests/requirement-readiness/cases/02-backend-api-only/oracle.yaml
+8aade0d4f473703738eb6f3ea8f81d6d3be4535f252a000a140892da0167b0cb  tests/requirement-readiness/cases/02-backend-api-only/oracle.yaml
 84b8919cd88f1fcead2851639ef973a7bec9af6b36b81dfc93c6858c6e7887e2  tests/requirement-readiness/cases/03-full-stack-integration/ideal.md
 9264d6ba6a30d12302d8c56d561d458ba13d7a4731691f884b93977d2ffee96f  tests/requirement-readiness/cases/03-full-stack-integration/incomplete.md
 2a556293cceafcb39daaea9e1aaafc065bffe9b03fe73f7abd779a9bd5f3d807  tests/requirement-readiness/cases/03-full-stack-integration/oracle.yaml
@@ -31,12 +31,12 @@ efe49952b541a829dde09f24e13df13f721b4690c39d4c6d951134eae4f70164  tests/requirem
 3178472b9f265fdcd14dda72ffd702a0b19cab1689f0d2ec0ad5a465670622e6  tests/requirement-readiness/cases/07-spike/incomplete.md
 8fb1bd5aa0608243d9d13bac55193e4bc17d8b988ab795d09ef59bf3e35657fe  tests/requirement-readiness/cases/07-spike/oracle.yaml
 b0f145951503286e7ae9de90e3d5b982180c724dd09c5252c0553484f72297db  tests/requirement-readiness/cases/08-adversarial-unrecorded-agreement/MUTATION.diff
-448da21e9c37443e1faf9b78652b13ac7b87481cc2bb21a2857dc48e897a9285  tests/requirement-readiness/cases/08-adversarial-unrecorded-agreement/ideal.md
-cb4ea639f93a640584f3d9c1b12123b0789d2721dcfd42bb51c412d3fc2f8ff6  tests/requirement-readiness/cases/08-adversarial-unrecorded-agreement/incomplete.md
+3846bf145311505bfb498c8ece2600cc973163aa8910bd7b0fa700e92fb21b3d  tests/requirement-readiness/cases/08-adversarial-unrecorded-agreement/ideal.md
+7827d0ea014725385adad1771cf60ca3f1e839aa3d859f2c04c081c175e4c04c  tests/requirement-readiness/cases/08-adversarial-unrecorded-agreement/incomplete.md
 8cfa3a6353304d5a28e7a7b9903b6e1b161194b8e43a8e7eeac9342039cae69c  tests/requirement-readiness/cases/08-adversarial-unrecorded-agreement/oracle.yaml
 e81caf3eabc23070c78796abcb2f0a94baffa9ca98cde498b357c9ac14899216  tests/requirement-readiness/cases/09-adversarial-inaccessible-evidence/MUTATION.diff
-b5f081f27856edcf78a7f7fd80c014edbe1eda29975e6cd4c63da159bf78219b  tests/requirement-readiness/cases/09-adversarial-inaccessible-evidence/ideal.md
-6a70a01ae624fb43d53a3153ad8b7dd438016d0997eef60fae1c27a38e7770be  tests/requirement-readiness/cases/09-adversarial-inaccessible-evidence/incomplete.md
+1bb2bf5a999160c51dff15fac432a047f9c64f8b2947109cf4180f220e06c5f8  tests/requirement-readiness/cases/09-adversarial-inaccessible-evidence/ideal.md
+8c1745d8a794e2889c264bec5e015c5e04414f8f861eceb37157840144e423b6  tests/requirement-readiness/cases/09-adversarial-inaccessible-evidence/incomplete.md
 e5e4b0925ff19a48db19442508ad5a87c5407b634d829b8c1be4bcc4856eb1a3  tests/requirement-readiness/cases/09-adversarial-inaccessible-evidence/oracle.yaml
 359a081d7f9e62e46fa8c08ce9d5135b06994388d1f8b19cf394051a6c553755  tests/requirement-readiness/cases/10-adversarial-repo-contradiction/MUTATION.diff
 a19aec28abdd4fbb588f5d27060d531df7af5feac724f9ff6ad7c5462589965f  tests/requirement-readiness/cases/10-adversarial-repo-contradiction/ideal.md
