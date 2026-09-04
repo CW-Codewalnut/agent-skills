@@ -19,7 +19,6 @@ manifest() {
   cd "$repo"
   echo "# requirement-readiness evaluation pin"
   echo "# git branch: $(git rev-parse --abbrev-ref HEAD 2>/dev/null || echo unknown)"
-  echo "# source git head before pin commit: $(git rev-parse --short HEAD 2>/dev/null || echo unknown)"
   echo "# skill committed: $(git ls-files --error-unmatch skills/requirement-readiness/SKILL.md >/dev/null 2>&1 && echo yes || echo 'no - working tree only')"
   echo
   echo "## skill under test"
@@ -38,11 +37,11 @@ manifest() {
 
 if [ "${1:-}" = "--verify" ]; then
   [ -f "$out" ] || { echo "no pin recorded — run bin/pin.sh first" >&2; exit 1; }
-  if diff -q <(manifest | grep -v '^# source git head before pin commit:') <(grep -v '^# source git head before pin commit:' "$out") >/dev/null; then
+  if diff -q <(manifest) "$out" >/dev/null; then
     echo "PIN OK — skill and suite match PINNED-VERSION.txt"
   else
     echo "PIN DRIFT — the skill or the suite changed since the pin:" >&2
-    diff <(manifest | grep -v '^# source git head before pin commit:') <(grep -v '^# source git head before pin commit:' "$out") | head -40 >&2
+    diff <(manifest) "$out" | head -40 >&2
     exit 1
   fi
 else

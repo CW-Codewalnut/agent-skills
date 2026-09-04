@@ -128,6 +128,12 @@ ownership confirmed in ARC-587 on 2026-09-01" is Confirmed requirement content: 
 accountable owner, the exact commitment and the dated record. Do not turn it back into a Proposed
 assumption merely because the ticket paraphrases the decision.
 
+That statement also settles the cross-repository dependency. The local checkout does not need to
+show how Platform calls the exported function: registration is named as work and its owner,
+schedule and commitment are Confirmed. Put the registration under Next actions as coordination;
+do not ask whether another route or CLI entrypoint is needed unless positive evidence establishes
+that requirement.
+
 ---
 
 ## E. A frontend/backend integration with an unclear contract

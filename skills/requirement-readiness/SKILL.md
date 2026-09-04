@@ -48,7 +48,7 @@ Grounding closes gaps as well as opening them, but it only ever proves current s
 | Copy / config / flag | Light | N/A | Where it renders | N/A | Yes | Light | N/A |
 | Spike | What question must it answer, timebox, closing artefact | N/A | N/A | N/A | Light | N/A | As needed |
 
-State the classification in one line. Classify the **requested scope**, not a larger solution the skill could invent. When more than one row describes the work, classify by the implementation surface and add the nature in parentheses — for example, **Backend / API only (defect)** — then apply any stricter test depth from the secondary row. Do not create a hybrid label. Once stated, keep that label: grounding may reactivate a checkpoint when positive Observed or Confirmed evidence reveals a relevant boundary or risk, but record that as "CP2 reactivated", not as a new change type. For example, a ticket requesting a UI change against an existing endpoint remains **UI change, existing API** even when grounding shows that one proposed solution would need a new endpoint. Change the classification only when Confirmed scope itself changes.
+State exactly one classification label from the table. Classify the **requested scope**, not a larger solution the skill could invent. Use this precedence when descriptions overlap: **Spike** for investigation-only work; **Copy / config / flag** when that is the whole change; **Data / migration** when a schema change, data transformation or backfill is a primary deliverable; **Bug fix** when the purpose is correcting existing behaviour and no migration is primary; then **Full-stack integration**, **UI change, existing API**, or **Backend / API only** by the implementation surfaces touched. Do not append a second label or create a hybrid; describe secondary facts separately and apply any stricter checkpoint depth they require. Once stated, keep that label: grounding may reactivate a checkpoint when positive Observed or Confirmed evidence reveals a relevant boundary or risk, but record that as "CP2 reactivated", not as a new change type. For example, a ticket requesting a UI change against an existing endpoint remains **UI change, existing API** even when grounding shows that one proposed solution would need a new endpoint. Change the classification only when Confirmed scope itself changes.
 
 **4. Assess the seven checkpoints** against the decision rules below.
 
@@ -112,6 +112,11 @@ plausible readings. Do not invent a narrower alternative merely because the pros
 more explicit; use the coherent ordinary reading of Confirmed surrounding rules. A business rule
 stated without a condition is unconditional, and a feature flag gates only the path the requirement
 names. Treat a surprising consequence as a Deferred note, not permission to reopen the rule.
+
+For a reported defect, reproduction or evidence that distinguishes between materially different
+observed causes is Blocking. Finding one independently fixable defect does not close the customer's
+requirement when another plausible cause needs a different fix; starting the first repair could
+still deliver the wrong outcome.
 
 ### Evidence
 
@@ -288,6 +293,9 @@ Never ask the developer or a stakeholder to paste or supply customer data, produ
 
 Use people names exactly as supplied. Never expand a first name, username or role into an invented
 full name; keep the original identifier or name the role when attribution is incomplete.
+
+Verify every cited line number before returning the brief. If exact line stability or visibility is
+uncertain, cite the file and symbol/section without inventing precision.
 
 **N/A:** when the change requires no data to verify — copy or simple config validated by inspection. For a small feature-flag change, on/off/unset values normally belong in checkpoint 6's verification scenarios; reactivate checkpoint 7 only when obtaining a representative entity, role or environment is itself a material dependency established by positive evidence. If an access or setup observation is Deferred, it is non-material by definition and cannot reactivate checkpoint 7.
 
