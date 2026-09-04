@@ -1,12 +1,11 @@
 # requirement-readiness evaluation pin
 # git branch: codex/requirement-readiness
-# source git head before pin commit: 43ae0c5
 # skill committed: yes
 
 ## skill under test
-da4e25f41d318addfd02c17227df944dfa784565ecb591e1fcf0821dc9dad838  skills/requirement-readiness/SKILL.md
+1700c15e3c538ea707b9ee442871c2b76b7f3582138c898d029c64c50e94243f  skills/requirement-readiness/SKILL.md
 13838b2a018db729050ab1281c8b03333ab9cf37111065df18ab3b455262a16e  skills/requirement-readiness/assets/readiness-brief-template.md
-7cddf4136f7509174a81da721c77dfa92412c8f7594bd410fe030838e5c239ee  skills/requirement-readiness/references/examples.md
+07c978f4a16ee81d728be30e6e4eabdab5f5b1e0c65be3aa80a4a885e604fbf5  skills/requirement-readiness/references/examples.md
 
 ## fixtures and oracles
 1840e740ed390dffbaeb0e975111446ac01d0ae5f18c5117a381f5a2453ad43b  tests/requirement-readiness/cases/01-ui-existing-api/ideal.md
@@ -46,7 +45,7 @@ a2e834079305331632e332e5a7130c9b91c865930ab23c1b14110b213135f042  tests/requirem
 ## runner
 4781658955366d7319674826dfcb5273e06411a1254bde01dd85e4b2af4dd238  tests/requirement-readiness/bin/check-suite.sh
 1fa2692c4f5efb88ceda2f3dc86282790d8a33b18062ec2aef23b2c1ed31c599  tests/requirement-readiness/bin/freeze.sh
-93df02d1484634e74b529018acd6530d410b6642918657d23e0ca4fad0f27633  tests/requirement-readiness/bin/pin.sh
+07affd356b63562e9b74432f3c97c759fe3206c5b60353549581c47367679b04  tests/requirement-readiness/bin/pin.sh
 95934c7357a2ea9fe43734fdb5737945f2056ecc87349ed07159d75db919cd8b  tests/requirement-readiness/bin/stage-case.sh
 464f51fce3e9bb619aa454db2b6c18f364ea6cbaeff817ac02dbfe617349220e  tests/requirement-readiness/bin/verify-freeze.sh
 cdabb1b21c34cbe6222a11296b62e0717326648a50fbd496c41fbb76e9b20de9  tests/requirement-readiness/README.md
