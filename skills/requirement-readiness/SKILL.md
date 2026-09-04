@@ -48,7 +48,7 @@ Grounding closes gaps as well as opening them, but it only ever proves current s
 | Copy / config / flag | Light | N/A | Where it renders | N/A | Yes | Light | N/A |
 | Spike | What question must it answer, timebox, closing artefact | N/A | N/A | N/A | Light | N/A | As needed |
 
-State the classification in one line. Classify the **requested scope**, not a larger solution the skill could invent. Once stated, keep that label: grounding may reactivate a checkpoint when positive Observed or Confirmed evidence reveals a relevant boundary or risk, but record that as "CP2 reactivated", not as a new change type. For example, a ticket requesting a UI change against an existing endpoint remains **UI change, existing API** even when grounding shows that one proposed solution would need a new endpoint. Change the classification only when Confirmed scope itself changes.
+State the classification in one line. Classify the **requested scope**, not a larger solution the skill could invent. When more than one row describes the work, classify by the implementation surface and add the nature in parentheses — for example, **Backend / API only (defect)** — then apply any stricter test depth from the secondary row. Do not create a hybrid label. Once stated, keep that label: grounding may reactivate a checkpoint when positive Observed or Confirmed evidence reveals a relevant boundary or risk, but record that as "CP2 reactivated", not as a new change type. For example, a ticket requesting a UI change against an existing endpoint remains **UI change, existing API** even when grounding shows that one proposed solution would need a new endpoint. Change the classification only when Confirmed scope itself changes.
 
 **4. Assess the seven checkpoints** against the decision rules below.
 
@@ -64,6 +64,10 @@ Question discipline — questions cost someone else's attention:
 - Questions and retained material gaps are one-to-one after grouping. Do not add a stakeholder
   question for a Deferred observation, a Confirmed decision, or a repository lookup the developer
   can perform. One gap may need confirmations from distinct named owners; state why when it does.
+- Test-harness choice, fixture/builder choice, synthetic-data construction and how the developer
+  computes expected values from an already Confirmed rule are never stakeholder questions. Keep
+  them Deferred even when they add implementation effort; only missing access to otherwise
+  unobtainable data or an environment can become a checkpoint 7 gap.
 - Do not route ordinary implementation choices to product or business owners: file placement, helper names, index choice, test-harness mechanics and similar details stay Deferred unless the answer changes a contract, dependency, intended behaviour or the estimate meaningfully.
 
 **6. Derive the verdict** from the rules below. Nothing is judged twice.
@@ -76,6 +80,9 @@ Before returning the brief, run one consistency pass:
 
 - Every material gap appears once, under one checkpoint, and either has a closing question/action or names the upstream blocker it waits on. For each retained gap, be able to point to direct evidence of the missing/conflicting fact and complete the non-speculative counterfactual from materiality step 2; otherwise demote or delete it.
 - Every question maps back to exactly one retained material gap; delete implementation-choice, duplicate, speculative, Confirmed-choice and downstream-premature questions. If the question count exceeds the independent material-gap count, reconcile it before returning.
+- When the verdict rests on one material gap, presume one closing question or action. Retain an
+  additional question only when it closes a second independently evidenced material gap; "useful
+  to know", extra test effort and an imaginable alternative reading do not qualify.
 - Preserve classification-driven N/A unless positive evidence reactivated it. An N/A checkpoint cannot become Not assessed: Not assessed is only for an applicable checkpoint whose assessment is prevented by an upstream blocker. Then derive the verdict and estimateability mechanically from the remaining gaps.
 - Check that no Confirmed choice was reopened, no proposal was upgraded to agreement, and no real customer data, PII, secret or credential was requested.
 
@@ -99,6 +106,12 @@ Promote a candidate finding to a material gap only in this order:
 2. Complete the counterfactual: "If the answer is different, this specific behaviour, contract, dependency, approach or estimate changes." If that sentence is speculative or names only extra hardening, defer or omit the finding.
 3. If a wrong answer would invalidate or materially waste work, classify it Blocking. If the same core approach can proceed safely and reversibly on a proposed answer, classify it Assumption.
 4. Stop at the earliest upstream gap. Do not create additional questions, acceptance criteria or test scenarios for downstream choices that cannot be decided until it closes.
+
+An omission becomes an ambiguity only when supplied or Observed evidence supports at least two
+plausible readings. Do not invent a narrower alternative merely because the prose could have been
+more explicit; use the coherent ordinary reading of Confirmed surrounding rules. A business rule
+stated without a condition is unconditional, and a feature flag gates only the path the requirement
+names. Treat a surprising consequence as a Deferred note, not permission to reopen the rule.
 
 ### Evidence
 
@@ -272,6 +285,9 @@ With no repository access, the absence of standards is not Observed. Mark this c
 **Typical material gaps:** a test plan with no data to run it against. This is the checkpoint most often skipped and the one that most often turns "done" into "done except I could not verify the failure case". Where a scenario's data depends on another team, it stays visible even when every other checkpoint is Clear.
 
 Never ask the developer or a stakeholder to paste or supply customer data, production PII, secrets or credentials as test material. Ask for a redacted shape, counts and non-sensitive metadata, or a synthetic/minimized reproduction. If secure access to real data is genuinely required, identify the approved access path and its owner without requesting the data in the brief.
+
+Use people names exactly as supplied. Never expand a first name, username or role into an invented
+full name; keep the original identifier or name the role when attribution is incomplete.
 
 **N/A:** when the change requires no data to verify — copy or simple config validated by inspection. For a small feature-flag change, on/off/unset values normally belong in checkpoint 6's verification scenarios; reactivate checkpoint 7 only when obtaining a representative entity, role or environment is itself a material dependency established by positive evidence. If an access or setup observation is Deferred, it is non-material by definition and cannot reactivate checkpoint 7.
 

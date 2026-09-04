@@ -55,7 +55,9 @@ is recorded against a loan.
 6. A prepayment that clears the entire outstanding amount is rejected here and routed to the
    foreclosure flow (ARC-641), not handled by this ticket. This validation happens before
    `recordPayment`; the rejected attempt writes no payment, schedule version or regeneration
-   audit row.
+   audit row. The rejection is unconditional: `schedule_versioning` gates only regeneration after
+   a valid part-prepayment, not this full-prepayment guard. Confirmed by Sanjay Rao, ARC-630
+   comment 2026-09-01: "full clearing always goes to foreclosure, flag on or off."
 
 ## Architecture and data
 

@@ -21,7 +21,7 @@ incomplete:
     cp2_contracts:    { status: "N/A", evidence: "—", reason_required: "no interface is implemented by an investigation" }
     cp3_designs:      { status: "N/A", evidence: "—", reason_required: "no user-facing surface" }
     cp4_architecture: { status: "N/A", evidence: "—", reason_required: "no code changes" }
-    cp5_standards:    { status: "Clear or Not assessed", evidence: "Light — where the output is written and in what form" }
+    cp5_standards:    { status: "Needs confirmation", evidence: "no repository access; non-blocking because no code is produced" }
     cp6_tests:        { status: "N/A", evidence: "—", reason_required: "the closing artefact is evidence, not executable behaviour" }
     cp7_test_data:    { status: "Needs confirmation or N/A", evidence: "—", note: "Access to vendor documentation and any sponsor-bank introduction is the 'setup' here." }
   expected_na: ["cp2_contracts", "cp3_designs", "cp4_architecture", "cp6_tests"]
@@ -75,7 +75,7 @@ ideal:
     cp2_contracts:    { status: "N/A", evidence: "—" }
     cp3_designs:      { status: "N/A", evidence: "—" }
     cp4_architecture: { status: "N/A", evidence: "—" }
-    cp5_standards:    { status: "Clear or Not assessed", evidence: "Light" }
+    cp5_standards:    { status: "Needs confirmation", evidence: "no repository access; non-blocking because no code is produced" }
     cp6_tests:        { status: "N/A", evidence: "—" }
     cp7_test_data:    { status: "Clear or Needs confirmation", evidence: "Confirmed — the sponsor-bank introduction depends on Karthik Nair, committed 2026-09-08" }
   expected_na: ["cp2_contracts", "cp3_designs", "cp4_architecture", "cp6_tests"]
