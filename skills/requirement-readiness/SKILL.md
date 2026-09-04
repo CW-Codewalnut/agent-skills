@@ -34,7 +34,7 @@ Look for the nearest equivalent implementation (this alone often settles checkpo
 
 While on the affected path, inspect for authorization, money, sensitive data, public contracts, migrations, asynchronous boundaries, material data volume, accessibility-sensitive interaction, compatibility, rollout and reversal concerns. Surface only those actually relevant, inside the checkpoint they belong to. Do not raise them as a separate list.
 
-Grounding closes gaps as well as opening them, but it only ever proves current state. Treat negative searches carefully: **not found in the inspected repository is not proof that a referenced surface does not exist** unless the repository is known to be complete for that surface or directly contradicts the claim. Otherwise record the fact as Unverified and obtainable, and raise it only when resolving it could materially change this work. A partial repository, or no repository access, is never a blocker by itself. Say which checkpoints were assessed from supplied material alone.
+Grounding closes gaps as well as opening them, but it only ever proves current state. Treat negative searches carefully: **not found in the inspected repository is not proof that a referenced surface does not exist** unless the repository is known to be complete for that surface or directly contradicts the claim. Otherwise record the fact as Unverified and obtainable. When the Confirmed requirement already defines the behaviour or interface and locating the existing field, hook or helper is ordinary implementation work, defer the lookup — do not invent a hypothetical endpoint, service or storage gap around it. A partial repository, or no repository access, is never a blocker by itself. Say which checkpoints were assessed from supplied material alone.
 
 **3. Classify the change** and determine which checkpoints apply.
 
@@ -56,8 +56,9 @@ State the classification in one line. Classify the **requested scope**, not a la
 
 Question discipline — questions cost someone else's attention:
 
-- One grouped round, grouped by who answers. Ask the smallest set that can change the verdict. A well-prepared requirement with no material gap gets **zero questions**; do not ask stakeholders to reconsider Confirmed criteria or designs.
+- One grouped round, grouped by who answers. Ask the smallest set that can change the verdict. A well-prepared requirement with no material gap gets **zero questions**; do not ask stakeholders to reconsider Confirmed criteria or designs merely because the chosen behaviour looks unusual or could be improved.
 - Ask at most five material decision groups. If more remain, recommend a conversation or split and give a maximum of five agenda themes rather than enumerating every question.
+- The ceiling is not a target: prefer one to three questions for light changes and at most four for a routine single-team story. Merge questions that one decision resolves. When an upstream blocker makes downstream choices premature, ask only the upstream question and mark the dependent checkpoint Not assessed with that blocker named.
 - Ask closed questions carrying a proposed answer. "The export applies the active filters and covers all matching orders, not just the current page — confirm?" can be answered with *yes* while walking to a meeting. "How should the export handle filters?" cannot.
 - Every question states what changes based on the answer. If nothing changes, delete it.
 - Do not route ordinary implementation choices to product or business owners: file placement, helper names, index choice, test-harness mechanics and similar details stay Deferred unless the answer changes a contract, dependency, intended behaviour or the estimate meaningfully.
@@ -67,6 +68,13 @@ Question discipline — questions cost someone else's attention:
 **7. Produce the compact brief** using `assets/readiness-brief-template.md`. Output it in chat by default; write it to a file only when the user asks. Omit empty sections rather than filling them with "none".
 
 **8. On a re-run, verify and report the delta** — see *Re-runs*.
+
+Before returning the brief, run one consistency pass:
+
+- Every material gap appears once, under one checkpoint, and either has a closing question/action or names the upstream blocker it waits on.
+- Every question maps back to a material gap; delete implementation-choice, duplicate and downstream-premature questions.
+- Preserve classification-driven N/A unless positive evidence reactivated it, then derive the verdict and estimateability mechanically from the remaining gaps.
+- Check that no Confirmed choice was reopened, no proposal was upgraded to agreement, and no real customer data, PII, secret or credential was requested.
 
 ---
 
@@ -95,7 +103,7 @@ Four rules:
 
 1. **Observed evidence proves current state, not intended business behaviour.** It can establish facts about existing architecture, conventions, contracts, tests, fixtures and environments. It cannot by itself establish intended behaviour, desired interaction, a future contract, acceptance criteria or approval. A checkpoint can be Clear on Observed evidence only when no material intended-state decision remains; checkpoint 1 always requires Confirmed evidence.
 2. **Proposed and Unverified evidence can never support Clear.** A drafted contract is a suggestion. A Figma link that would not open is not a design. Unverified evidence is Needs confirmation when it can be obtained or safely replaced; it is Blocked when no safe substitute exists and the missing evidence could change the approach. Use Not assessed only when a named upstream blocker makes the checkpoint premature.
-3. **Agreement must record who agreed, what exactly was agreed, and when or where.** All three. "The PO approved it" satisfies the first and fails the second, which is how an approval survives that nobody can restate. Silence is not agreement, and the skill never marks its own proposal, contract or prototype as agreed.
+3. **Agreement must record who agreed, what exactly was agreed, and when or where.** All three. "The PO approved it" satisfies the first and fails the second, which is how an approval survives that nobody can restate. Silence is not agreement, and the skill never marks its own proposal, contract or prototype as agreed. A statement under an explicit **Assumptions** heading remains an assumption after agreement; an attributed business rule or requirement decision outside that heading is Confirmed requirement content rather than automatically an assumption.
 4. **Never reconcile conflicting evidence silently**, including Confirmed-versus-Observed and two incompatible Confirmed statements in the same requirement. First determine whether the requirement explicitly intends to change the observed behaviour. If it does, the difference is implementation scope. Otherwise record the conflict and apply the materiality test. It is **Blocking** when the stated plan cannot execute as written or when correcting it changes the approach, contract, dependency or estimate meaningfully — even if the skill can propose a repair. It is Needs confirmation when a bounded resolution needs agreement but implementation can safely proceed on the same core approach, or Deferred when it cannot meaningfully affect the work.
 
 ### Gap classification
@@ -160,6 +168,8 @@ A requirement may be Not ready but Credible when it needs a confirmation that do
 | "handle errors properly" | Which failures — validation, timeout, permission, upstream 5xx? What does the user see for each? Retryable? Recorded where? |
 | "make it work like the existing screen" | Which screen (path)? Which behaviours are copied, and which are deliberately different here? |
 
+For a feature flag or staged configuration change, resolve the behaviour-bearing facts: the default for existing and new entities, the initial cohort meant by words such as "ourselves", who may change it, when changes take effect, and fail-open versus fail-closed behaviour. Ask only the facts not already Confirmed; flag-helper placement and configuration plumbing are implementation choices unless they introduce a new boundary or materially change the estimate.
+
 Translate vague language into the decisions that could change behaviour, implementation, verification or estimate. Do not generate a generic edge-case questionnaire. Relevant material cases may include empty and maximum states, duplicate submission, partial permission, or dependency failure.
 
 Where criteria are missing or vague, **draft them** in binary form, mark them Proposed, and ask only the material questions needed to confirm them.
@@ -201,7 +211,7 @@ A formal Figma file is not required. A Confirmed Figma frame, an agreed mockup o
 - **Creating a prototype is not approval.** Until a named person has agreed, the checkpoint is Needs confirmation.
 - Create prototype files or modify external designs only when the user asks or authorizes it. Recommending one is always in scope; writing one is not.
 
-**N/A:** no user-facing surface. State the reason and generate no UI questions.
+**N/A:** no new or changed user-facing surface. An existing screen mentioned only as the unchanged trigger or display site does not reactivate this checkpoint. State the reason and generate no UI questions.
 
 ### 4. Architecture and implementation boundaries
 
@@ -247,7 +257,7 @@ Output the four or five rules that bear on this change: which directory the modu
 
 Never ask the developer or a stakeholder to paste or supply customer data, production PII, secrets or credentials as test material. Ask for a redacted shape, counts and non-sensitive metadata, or a synthetic/minimized reproduction. If secure access to real data is genuinely required, identify the approved access path and its owner without requesting the data in the brief.
 
-**N/A:** when the change requires no data to verify — copy or config validated by inspection.
+**N/A:** when the change requires no data to verify — copy or simple config validated by inspection. For a small feature-flag change, on/off/unset values normally belong in checkpoint 6's verification scenarios; reactivate checkpoint 7 only when obtaining a representative entity, role or environment is itself a material dependency established by positive evidence.
 
 ---
 

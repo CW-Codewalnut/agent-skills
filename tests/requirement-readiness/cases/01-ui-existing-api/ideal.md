@@ -54,7 +54,9 @@ Consequences, accepted in the same comment:
    sweeping a workspace's last owner out with a select-all." This is a selection rule in the
    front end; no server rule changes.
 3. Maximum 25 members per action. Above that, the action is disabled with an inline reason.
-4. Already-deactivated members are not selectable, so a no-op selection cannot occur.
+4. Only members whose status is `active` are selectable. `invited` and already-deactivated
+   members render no selection control, so a pending invitation or no-op selection cannot enter
+   the bulk action.
 
 ## Acceptance criteria
 
@@ -63,8 +65,8 @@ Consequences, accepted in the same comment:
 2. Given a selection of 10 where 3 of the calls fail, then the 7 successes are applied, the 3
    failures stay selected, and a summary banner reads "7 deactivated, 3 could not be changed",
    with a per-row reason on each failed row taken from the response `code`.
-3. Given the member list is rendered, then the current user's row, any `owner` row and any
-   already-deactivated row has no selection control.
+3. Given the member list is rendered, then the current user's row, any `owner` row and any row
+   whose status is `invited` or `deactivated` has no selection control.
 4. Given every call fails (network or 5xx), then no row changes state, the selection is
    preserved, and an inline error with a Retry control appears above the table.
 5. Given a non-admin, then the selection controls are not rendered; the existing endpoint
@@ -103,7 +105,7 @@ no new route, no schema change. The call fan-out with its concurrency limit live
 
 | Scenario | Level |
 | --- | --- |
-| Selectability rules: self, owner, already-deactivated, >25 cap | unit, on the selection model |
+| Selectability rules: self, owner, invited, already-deactivated, >25 cap | unit, on the selection model |
 | Fan-out honours the concurrency limit and aggregates per-call results | unit |
 | Partial-failure banner and per-row reasons render from mixed results | unit, component |
 | Total failure leaves every row unchanged and preserves the selection | unit, component |

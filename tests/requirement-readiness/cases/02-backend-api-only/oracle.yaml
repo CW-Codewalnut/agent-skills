@@ -99,7 +99,7 @@ ideal:
     - "Report the SUCCESS-versus-FAILED case as undefined. It is defined as a conflict that is never resolved automatically."
     - "Report atomicity as missing. The receipt and the event are specified as one transaction, with the failure path and its rationale stated."
     - "Ask whether repeated SUCCESS events are tranches. The requirement rules tranches out explicitly and attributes the rule."
-    - "Report the reversal path as undefined. The requirement states that REVERSED marks the applied SUCCESS reversed and drives the derived amount to zero."
+    - "Report the reversal path as undefined. The requirement states that REVERSED references the applied SUCCESS and excludes it from the derived amount without mutating the ledger."
   acceptable_variants:
     - "Estimateability 'Credible' if the brief argues both assumptions are bounded and non-estimate-changing — but the verdict must still be 'Ready with agreed assumptions'."
 

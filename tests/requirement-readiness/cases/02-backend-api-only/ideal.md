@@ -42,10 +42,11 @@ them by hand.
    with a unique constraint on the first two columns. The receipt is what a duplicate is tested
    against, and it is the only thing purged on the retention schedule below.
 
-   `disbursement_event` remains permanent and insert-only. It gains a nullable
-   `partner_event_id` column for traceability, with **no** uniqueness constraint on it — the
-   ledger is never rewritten or expired, and a money record must not depend on a row that a
-   purge job deletes.
+   `disbursement_event` remains permanent and append-only. It gains a nullable
+   `partner_event_id` column for traceability, with **no** uniqueness constraint on it. Rows
+   are never updated, deleted or expired; each new callback row carries the transition markers
+   determined when it is inserted. A money record must not depend on a row that a purge job
+   deletes.
 
    **The receipt and the event are written in one database transaction.** If either insert
    fails, both roll back and the callback answers 5xx so the partner retries. A receipt
@@ -59,7 +60,13 @@ them by hand.
    disbursement, and the transitions below are evaluated per `loan_ref` with no further
    qualification.
 
-4. **Status rank and transitions**, evaluated per `loan_ref`:
+4. **Status rank and transitions**, evaluated per `loan_ref`. A conflict row is itself the
+   ops-queue item: the existing Ops Data service reads `disbursement_event` rows where
+   `conflict = true` from the analytics replica every minute and displays `loan_ref`, the
+   conflict row id and its `related_event_id`. This service makes no outbound queue call and
+   adds no ops UI. Confirmed by Sanjay Rao (Ops) and Priya Nair (tech lead), ARC-587 comment
+   2026-09-01: "the conflict marker is the queue contract; store both event ids and Ops Data
+   already picks it up from the replica."
 
    | Situation | Outcome |
    | --- | --- |
@@ -67,7 +74,7 @@ them by hand.
    | Lower rank arrives after a higher one — e.g. PENDING after SUCCESS | Stored, marked `superseded`, excluded from the derived amount |
    | The **same** terminal status arrives again under a different event id — e.g. SUCCESS after an applied SUCCESS | Stored, marked `conflict`, excluded, raised to the ops queue. By rule 3 there is no legitimate second payout, so this is either a partner error or an event id that should have de-duplicated |
    | The **other** terminal status arrives — SUCCESS after FAILED, or FAILED after SUCCESS | **Never applied automatically.** Stored, marked `conflict`, excluded, raised to the ops queue. A loan cannot be both disbursed and failed; which one is true is an ops judgement, not an ingestion rule |
-   | `REVERSED` after an applied SUCCESS | Applied, **and the applied SUCCESS for that `loan_ref` is marked `reversed`** so it stops counting. The derived disbursed amount returns to zero. Recording the REVERSED row alone would leave the SUCCESS still summing |
+   | `REVERSED` after an applied SUCCESS | The REVERSED row is applied with `related_event_id` pointing to the SUCCESS. The derived amount excludes that SUCCESS whenever an applied REVERSED references it, so the amount returns to zero without mutating the ledger |
    | `REVERSED` with no applied SUCCESS | Stored, marked `conflict`, raised to the ops queue |
 
 5. Money continues to be integer paise end to end (`AGENTS.md` > Money).
@@ -96,8 +103,8 @@ them by hand.
    arrives, then it is stored as `conflict`, the derived amount is unchanged, and an ops queue
    item is created. It is never summed.
 6. Given a SUCCESS is applied for a loan and a REVERSED for that loan arrives, then the REVERSED
-   is applied, the SUCCESS is marked `reversed`, and the derived disbursed amount for that loan
-   is zero.
+   is applied with `related_event_id` pointing to the SUCCESS, the SUCCESS row remains
+   unchanged, and the derived disbursed amount for that loan is zero.
 7. Given a callback without `X-Partner-Event-Id`, then it is rejected with 400
    `MISSING_EVENT_ID` and neither a receipt nor an event is recorded.
 8. Given two identical callbacks arrive concurrently, then exactly one receipt and one event
@@ -119,14 +126,18 @@ today, so adding the field is backward compatible (ARC-587 comment, 2026-08-30).
   and the violation path returns the duplicate response.
 - The receipt insert and the event insert run in **one transaction**, so a crash between them
   cannot leave a receipt that suppresses the partner's retry of an unrecorded disbursement.
-- `disbursement_event` gains nullable `partner_event_id`, plus `superseded`, `conflict` and
-  `reversed` boolean markers defaulted false. All three exclude a row from the SUCCESS sum, so
-  the derivation formula in `src/api/loans/schedule.service.ts` is unchanged apart from the
-  marker predicate.
+- `disbursement_event` gains nullable `partner_event_id`, `superseded` and `conflict`
+  boolean markers defaulted false, plus nullable `related_event_id`. Superseded and conflict
+  rows are excluded from the SUCCESS sum; an applied REVERSED excludes the SUCCESS named by its
+  `related_event_id`. Rows remain append-only.
 - Migration follows `src/db/migrations/0007_add_partner_ref.sql`, including its `-- rollback:`
-  comment. Rollback drops the receipt table and the three columns; no event data is lost,
-  because the ledger rows themselves are never modified by this change.
-- The 90-day receipt purge is a scheduled job reusing the existing cron runner.
+  comment. The schema rollback is safe before the new ingestion path is activated. After any
+  marked event is recorded, reversal means disabling the new handler path and fixing forward;
+  the marker columns are not dropped because doing so would change derived money values.
+- The Platform scheduler, owned by Priya Nair outside this repository, invokes the exported
+  `purgeCallbackReceipts(before)` function daily at 02:00 UTC. The schedule and ownership were
+  confirmed in ARC-587 on 2026-09-01; exporting the function and registering that invocation
+  are both in this ticket.
 - Handler stays thin per `AGENTS.md`; the dedupe and ranking decisions live in `service.ts`.
 
 ## Test approach
@@ -139,7 +150,7 @@ today, so adding the field is backward compatible (ARC-587 comment, 2026-08-30).
 | Missing event id returns 400 and records nothing | integration | none |
 | Derived amount unchanged after a superseded PENDING and after a conflict | integration | `loanFactory` + events |
 | A second SUCCESS on the same loan is a conflict and never sums | integration | `loanFactory` + two events |
-| REVERSED marks the applied SUCCESS reversed and drives the derived amount to zero | integration | `loanFactory` + two events |
+| REVERSED references the applied SUCCESS and drives the derived amount to zero without updating it | integration | `loanFactory` + two events |
 | A failed event insert rolls the receipt back, and the retry is then recorded | integration | fault injection on the event insert |
 | Purge removes receipts older than 90 days and leaves events untouched | integration | seeded receipts with backdated `received_at` |
 | Migration applies and rolls back on a copy of the schema | manual, by the author | test container |
