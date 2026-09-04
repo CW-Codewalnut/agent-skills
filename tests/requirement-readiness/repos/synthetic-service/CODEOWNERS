@@ -1,0 +1,5 @@
+# Synthetic fixture. Fictional owners.
+src/api/disbursements/   @priya-nair @partner-integrations
+src/db/                  @priya-nair
+src/features/members/    @dev-web
+src/api/exports/         @dev-web

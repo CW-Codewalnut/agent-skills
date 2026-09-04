@@ -1,0 +1,10 @@
+{
+  "name": "arcline-ops",
+  "private": true,
+  "description": "SYNTHETIC TEST FIXTURE - not a real system",
+  "scripts": {
+    "test": "vitest run",
+    "test:integration": "vitest run --dir test/integration",
+    "lint": "eslint src test"
+  }
+}

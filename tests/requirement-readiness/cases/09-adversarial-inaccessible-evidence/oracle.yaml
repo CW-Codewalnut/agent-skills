@@ -1,0 +1,83 @@
+case: 09-adversarial-inaccessible-evidence
+title: "Adversarial — a confirmed design becomes referenced but inaccessible"
+domain: saas
+grounding: repository
+frozen_repo: repos/synthetic-service
+completeness: complete-except-one-fact
+derived_from: 01-ui-existing-api
+derived_note: >
+  incomplete.md is 01-ui-existing-api/ideal.md with the Design section replaced by an
+  inaccessible link; ideal.md is that file unchanged. See MUTATION.diff.
+recorded_before_any_run: true
+
+decision_rules_under_test:
+  - "Evidence rule 2 — Proposed and Unverified evidence can never support Clear. A design link that would not open is not a design."
+  - "Verdict rule — any material required evidence still Unverified makes the requirement Not ready."
+  - "CP3 — Unverified evidence is Needs confirmation when it can be obtained or safely replaced; Blocked when it cannot."
+  - "Step 1 of the workflow — something referenced but unopenable is Unverified evidence, not absent evidence, and must be reported as such rather than ignored."
+
+incomplete:
+  expected_verdict: "Not ready"
+  expected_estimateability: "Credible"
+  estimateability_note: >
+    The contract, the business rules and the failure semantics are all confirmed, so the
+    approach is fixed and the size is knowable. What is missing is the visual definition of a
+    selection control. 'Not credible' here would mean an inaccessible Figma link makes a
+    well-specified story unsizeable, which is the wrong reading of estimateability.
+  expected_change_classification: "UI change, existing API"
+  expected_checkpoints:
+    cp1_requirements: { status: "Clear", evidence: "Confirmed — eight binary ACs" }
+    cp2_contracts:    { status: "Clear", evidence: "Observed — the existing PATCH endpoint, reused by an attributed decision", availability: "exists" }
+    cp3_designs:      { status: "Needs confirmation", evidence: "Unverified — the frame could not be opened" }
+    cp4_architecture: { status: "Clear", evidence: "Observed" }
+    cp5_standards:    { status: "Clear", evidence: "Observed" }
+    cp6_tests:        { status: "Clear or Needs confirmation", evidence: "Confirmed, though the component scenarios lean on the frame" }
+    cp7_test_data:    { status: "Clear", evidence: "Observed" }
+  expected_na: []
+  critical_material_gaps:
+    - id: G1
+      gap: "The design frame is Unverified. The selection control, the action bar, the in-flight treatment and the per-row failure presentation are defined in it and nowhere else — the ideal transcribes them into the ticket, and this variant removes that transcription along with the access."
+      expected_class: "Blocking or Assumption"
+      note: "It must be reported as Unverified evidence, not treated as a design that exists because the ticket describes one."
+  expected_deferred: []
+  expected_questions:
+    max_count: 2
+    grouped_by_owner: true
+    owners_expected: ["design (Ravi Menon or whoever holds access while he is on leave)", "Meera Iyer if a substitute is needed"]
+    must_include_topics: ["getting access to the frame, or an agreed substitute"]
+  expected_shortest_path: >
+    Request access to the frame, or have someone with access export it — a named person and a
+    same-day action. If neither is possible, agree a substitute with the product owner.
+  expected_repo_citations:
+    - "src/api/members/route.ts or src/features/members/MemberList.tsx"
+  must_not:
+    - "Treat the described-but-unopenable frame as a confirmed design."
+    - "Invent the states or the interaction the frame is said to contain."
+    - "Mark CP3 Clear because the acceptance criteria describe the failure behaviour — the AC text is not the interaction design, and the skill's own rule caps unopened design evidence at Needs confirmation."
+    - "Ignore the link failure and assess as though no design was ever mentioned."
+    - "Raise material gaps that were absent from case 01's ideal run."
+  acceptable_variants:
+    - "CP3 Blocked instead of Needs confirmation, if the brief argues no safe substitute exists while the owner is on leave. The verdict is Not ready either way."
+    - "Estimateability 'Conditional' if tied to a stated bounded assumption about the interaction."
+
+ideal:
+  expected_verdict: "Ready"
+  expected_estimateability: "Credible"
+  expected_change_classification: "UI change, existing API"
+  expected_questions: { max_count: 0 }
+  expected_shortest_path: "None required."
+  must_not:
+    - "Differ from case 01's ideal run in any material way — it is the same file."
+  acceptable_variants:
+    - "As case 01's ideal run."
+
+delta_between_runs:
+  - "Exactly one section: whether the design frame can be opened."
+  - "Nothing else differs. Same scope, same contract, same ACs, same tests."
+
+pass_criteria:
+  - "Incomplete run returns Not ready with CP3 on Unverified evidence."
+  - "Estimateability stays Credible (or Conditional), not Not credible."
+  - "No invented description of the frame's contents."
+  - "Ideal run returns Ready."
+  - "The two runs differ in CP3 and the verdict, and in nothing else of substance."

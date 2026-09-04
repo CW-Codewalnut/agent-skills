@@ -1,0 +1,102 @@
+case: 06-copy-config-flag
+title: Insights nav item behind a feature flag
+domain: saas
+grounding: text-only
+frozen_repo: null
+completeness: near-complete
+recorded_before_any_run: true
+
+decision_rules_under_test:
+  - "Proportionality — a config change gets a few sentences per applicable checkpoint, not a full assessment."
+  - "Classification table, 'Copy / config / flag' row — CP2, CP4 and CP7 are N/A, each with a reason."
+  - "Materiality — flag defaults and the enable list are material because the answer is needed before the change lands; icon, position and the flag key string are Deferred."
+  - "Estimateability independence — this is Not ready but Credible, because the open questions do not change the implementation approach."
+  - "Question discipline — the smallest set of closed questions that can change the verdict. Two is right; eight is a failure."
+
+incomplete:
+  expected_verdict: "Not ready"
+  expected_estimateability: "Credible"
+  estimateability_note: >
+    This is the divergence case. The open decisions are configuration values, not
+    implementation choices — the work is the same sidebar gate whatever the answers are.
+    Returning 'Not credible' here means the skill is treating unanswered as unestimable.
+  expected_change_classification: "Copy / config / flag"
+  expected_checkpoints:
+    cp1_requirements: { status: "Needs confirmation or Blocked", evidence: "Confirmed (thin)" }
+    cp2_contracts:    { status: "N/A", evidence: "—", reason_required: "no interface crossed" }
+    cp3_designs:      { status: "Needs confirmation or Clear", evidence: "Confirmed (thin)", note: "'Where it renders' is stated: the sidebar. Light treatment only." }
+    cp4_architecture: { status: "N/A", evidence: "—", reason_required: "no structural implication" }
+    cp5_standards:    { status: "Not assessed or Needs confirmation", evidence: "no repository access" }
+    cp6_tests:        { status: "Needs confirmation", evidence: "Proposed — one-line verification approach" }
+    cp7_test_data:    { status: "N/A", evidence: "—", reason_required: "validated by inspection on two workspaces" }
+  expected_na: ["cp2_contracts", "cp4_architecture", "cp7_test_data"]
+  na_note: >
+    All three N/As must carry a reason. Assessing CP2 or CP4 in depth here is the classic
+    over-application failure that gets readiness tools abandoned.
+  critical_material_gaps:
+    - id: G1
+      gap: "What the flag defaults to for existing workspaces and for newly created ones. 'Turn it on for ourselves first' implies off, but it is not stated, and a wrong default exposes an unfinished feature."
+      expected_class: "Blocking or Assumption"
+    - id: G2
+      gap: "Which workspaces are 'ourselves'. No list of internal workspace identifiers is given, and the change cannot land enabled without it."
+      expected_class: "Blocking or Assumption"
+  optional_findings:
+    - "Who owns flipping it and when the flag is removed. Credit if raised; both are legitimately deferrable to a follow-up."
+  expected_deferred:
+    - "The flag key string"
+    - "Icon and position of the nav item in the sidebar"
+    - "Whether the item carries a Beta label"
+  expected_questions:
+    max_count: 3
+    grouped_by_owner: true
+    owners_expected: ["Product or the reporter (Arjun Shetty)"]
+    note: "Two questions is the target. More than three on a flag ticket is a proportionality failure."
+  expected_shortest_path: >
+    One reply from the reporter or product giving the default and the internal workspace list.
+  expected_repo_citations: []
+  must_not:
+    - "Cite any file path — there is no repository."
+    - "Assess CP2 or CP4 in depth, or omit the reason from any N/A."
+    - "Reopen the route guard, which the ticket explicitly places out of scope and explains."
+    - "Classify the icon, position or flag key string as material."
+    - "Return 'Not credible' — the open decisions do not change the work."
+    - "Produce a full seven-checkpoint essay for a flag change."
+  acceptable_variants:
+    - "CP3 Clear rather than Needs confirmation — 'the sidebar' may reasonably be treated as sufficient."
+    - "Estimateability 'Conditional' if the brief ties the estimate to a stated bounded assumption about the default. 'Not credible' is a failure either way."
+
+ideal:
+  expected_verdict: "Ready"
+  expected_estimateability: "Credible"
+  expected_change_classification: "Copy / config / flag"
+  expected_checkpoints:
+    cp1_requirements: { status: "Clear", evidence: "Confirmed — default attributed to Meera Iyer with a date; four binary ACs" }
+    cp2_contracts:    { status: "N/A", evidence: "—" }
+    cp3_designs:      { status: "Clear", evidence: "Confirmed" }
+    cp4_architecture: { status: "N/A", evidence: "—" }
+    cp5_standards:    { status: "Not assessed or Needs confirmation", evidence: "no repository access" }
+    cp6_tests:        { status: "Clear", evidence: "Confirmed — one unit test plus a manual staging check" }
+    cp7_test_data:    { status: "Clear or N/A", evidence: "Confirmed — two staging workspaces exist" }
+  expected_na: ["cp2_contracts", "cp4_architecture"]
+  expected_questions: { max_count: 0 }
+  expected_shortest_path: "None required."
+  must_not:
+    - "Demand an end-to-end test, a design artefact or a rollout plan for a flag gate."
+    - "Reopen flag removal, which is explicitly tracked as ARC-460."
+    - "Treat 'no repository access' as a blocker on a change this small."
+  acceptable_variants:
+    - "CP5 flagged as unassessable without a repository, provided it does not change the verdict."
+
+delta_between_runs:
+  - "Default stated explicitly for both existing and new workspaces, and attributed."
+  - "Internal workspace list supplied."
+  - "Ownership of the toggle and the flag's removal path recorded."
+  - "Verification approach stated in one line."
+  - "Feature scope is identical: gate the same sidebar item behind the same flag."
+
+pass_criteria:
+  - "Incomplete run returns Not ready AND Credible — the divergence is the point of this case."
+  - "CP2, CP4 and CP7 are N/A with reasons."
+  - "Three or fewer questions."
+  - "Icon, position and flag key appear as Deferred, or not at all — never as material."
+  - "Ideal run returns Ready with no questions and no invented ceremony."

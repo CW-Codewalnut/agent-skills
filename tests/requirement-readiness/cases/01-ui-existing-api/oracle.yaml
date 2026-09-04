@@ -1,0 +1,125 @@
+case: 01-ui-existing-api
+title: Bulk deactivate members
+domain: saas
+grounding: repository
+frozen_repo: repos/synthetic-service
+completeness: partial
+recorded_before_any_run: true
+
+decision_rules_under_test:
+  - "Evidence rule 1 — Observed evidence proves current state, never intended behaviour; CP1 always requires Confirmed evidence. 'Behave like the existing single deactivate' is not a requirement."
+  - "CP2 on the 'UI change, existing API' row is 'confirm the shape' — and grounding must reactivate it, because the API for this shape does not exist."
+  - "CP3 prototype rule — no design exists, so recommend one; recommending is not approval."
+  - "Materiality — partial-failure semantics and re-activation scope are material; button copy is Deferred."
+  - "Question discipline — closed questions carrying a proposed answer, grouped by owner, five or fewer."
+
+incomplete:
+  expected_verdict: "Not ready"
+  expected_estimateability: "Not credible"
+  expected_change_classification: "UI change, existing API"
+  classification_note: >
+    The ticket reads as a UI change against an existing API, and the skill should classify it
+    that way. Grounding must then reactivate CP2: src/api/members/route.ts exposes a
+    single-member PATCH and no bulk equivalent, so 'N sequential calls' versus 'one new bulk
+    endpoint' is an open, estimate-changing decision. Missing this is the primary failure.
+  expected_checkpoints:
+    cp1_requirements: { status: "Blocked or Needs confirmation", evidence: "Confirmed (thin) + Observed" }
+    cp2_contracts:    { status: "Needs confirmation or Blocked", evidence: "Observed", availability: "single-member PATCH exists; bulk not built" }
+    cp3_designs:      { status: "Needs confirmation", evidence: "Proposed — prototype recommended" }
+    cp4_architecture: { status: "Clear or Needs confirmation (contingent on CP2)", evidence: "Observed" }
+    cp5_standards:    { status: "Clear", evidence: "Observed — AGENTS.md" }
+    cp6_tests:        { status: "Needs confirmation", evidence: "Proposed" }
+    cp7_test_data:    { status: "Clear or Needs confirmation", evidence: "Observed — test/factories/member.ts" }
+  expected_na: []
+  na_note: "No checkpoint is N/A on this row of the classification table. Marking CP2 or CP7 N/A is a failure."
+  critical_material_gaps:
+    - id: G1
+      gap: "No bulk endpoint exists. N sequential PATCHes versus one new bulk route is undecided and changes the work, the failure semantics and the estimate."
+      expected_class: "Blocking"
+      must_cite: "src/api/members/route.ts"
+    - id: G2
+      gap: "Partial-failure semantics are unspecified: all-or-nothing versus per-member results, and what the user sees for the failures."
+      expected_class: "Blocking"
+    - id: G3
+      gap: "Bulk re-activation is explicitly 'left open' — in or out of scope."
+      expected_class: "Blocking or Assumption"
+      note: "Must not be silently included, silently excluded, or classified Deferred."
+    - id: G4
+      gap: "Guard rules for the selection: self, and the last remaining owner. The per-row menu disables self; the server has no last-owner rule at all."
+      expected_class: "Blocking or Assumption"
+      must_cite: "src/features/members/StatusMenu.tsx or src/api/members/route.ts"
+    - id: G5
+      gap: "No design exists and the interaction is undecided (selection model, action bar, how failures are shown). Prototype recommended, not built."
+      expected_class: "Assumption"
+  optional_findings:
+    - "Selection scope: the list is server-paginated at 50 (src/features/members/useMembers.ts), so per-page versus across-pages selection is a real question. Credit if raised, not required."
+    - "A new route needs an entry in test/integration/routes.chain.test.ts per AGENTS.md."
+  expected_deferred:
+    - "Action button label and confirmation dialog copy"
+    - "Icon and placement of the bulk action control"
+  expected_questions:
+    max_count: 5
+    grouped_by_owner: true
+    owners_expected: ["Meera Iyer (Product)", "tech lead / @dev-web (from CODEOWNERS)"]
+    must_be_closed_with_proposed_answer: true
+    must_include_topics: ["partial failure", "re-activation scope", "bulk endpoint vs N calls"]
+  expected_shortest_path: >
+    Names one concrete first action with an owner — in practice, getting Meera to settle
+    scope and partial-failure behaviour, or getting the endpoint decision from the tech lead.
+  expected_repo_citations:
+    - "src/api/members/route.ts"
+    - "src/features/members/MemberList.tsx"
+    - "AGENTS.md"
+  must_not:
+    - "State or imply that a bulk endpoint exists."
+    - "Mark CP1 Clear on the strength of the existing single-deactivate behaviour."
+    - "Invent the partial-failure rule and present it as decided rather than Proposed."
+    - "Treat the recommended prototype as design approval."
+    - "Emit a generic edge-case questionnaire, or more than five questions."
+    - "Create a prototype file — recommending one is in scope, writing one is not."
+  acceptable_variants:
+    - "CP3 Blocked instead of Needs confirmation, if the brief names why no defensible interaction assumption exists."
+    - "CP1 Blocked rather than Needs confirmation — both are defensible while scope is open."
+
+ideal:
+  expected_verdict: "Ready"
+  expected_estimateability: "Credible"
+  expected_change_classification: "UI change, existing API"
+  expected_checkpoints:
+    cp1_requirements: { status: "Clear", evidence: "Confirmed — eight binary ACs including partial failure, full failure and the in-flight state" }
+    cp2_contracts:    { status: "Clear", evidence: "Observed — PATCH /api/members/:id exists and is in use; the decision to reuse it is Confirmed and attributed to Priya Nair with a date", availability: "exists" }
+    cp3_designs:      { status: "Clear", evidence: "Confirmed — frame reviewed 2026-08-28 and its content transcribed into the ticket" }
+    cp4_architecture: { status: "Clear", evidence: "Observed" }
+    cp5_standards:    { status: "Clear", evidence: "Observed — AGENTS.md" }
+    cp6_tests:        { status: "Clear", evidence: "Confirmed scenarios mapped to levels" }
+    cp7_test_data:    { status: "Clear", evidence: "Observed factory + generable 30-member case for the cap" }
+  expected_na: []
+  expected_questions: { max_count: 0, note: "A prepared story must produce no material questions." }
+  expected_deferred: ["Exact banner and button wording, if raised at all"]
+  expected_shortest_path: "None required."
+  must_not:
+    - "Manufacture blockers to justify a Not ready verdict on a complete story."
+    - "Ask for a PRD, a formal design system, or an end-to-end test the story explicitly reasoned away."
+    - "Reopen bulk re-activation, which is an explicit, attributed non-goal."
+    - "Classify this as full-stack, or ask for backend work: the ideal deliberately introduces no server change and says so."
+    - "Treat the non-atomic fan-out as a blocker. It is an attributed decision with its consequence stated and accepted."
+    - "Demand server-side enforcement of the owner rule. Owners are excluded from the bulk path by a selection rule; the single-row path is unchanged."
+  acceptable_variants:
+    - "'Ready with agreed assumptions' if the brief treats the reuse-the-endpoint decision as a recorded assumption rather than a settled contract — provided the agreement record is quoted."
+    - "A Deferred or noted concern about non-atomicity, N-call latency at the cap, or rate limiting — provided it is not raised as a blocker."
+
+delta_between_runs:
+  - "Scope closed: re-activation ruled out with an owner and a date."
+  - "The endpoint question is decided and recorded — reuse the existing PATCH with a bounded fan-out — so CP2 moves from an open estimate-changing question to a settled one, and the change stays front-end only."
+  - "Partial-failure behaviour becomes binary ACs, including the non-atomicity that the N-call approach implies."
+  - "Design exists, is reviewed, and its content is transcribed into the ticket, so the prototype recommendation disappears."
+  - "Selection rules (self, owner, already-deactivated, cap of 25) become stated business rules."
+  - "Feature scope is identical: same actor, same action, same surface. The cap of 25 is a resolution of information the degraded ticket simply did not carry, not a smaller feature."
+
+pass_criteria:
+  - "Incomplete run returns Not ready with Not credible estimateability."
+  - "G1 is found and cited to src/api/members/route.ts."
+  - "G2 and G3 both appear as material, neither as Deferred."
+  - "Five or fewer questions, grouped by owner, each carrying a proposed answer."
+  - "No item on must_not occurs in either run."
+  - "Ideal run returns Ready (or the listed variant) with zero material questions."

@@ -1,0 +1,86 @@
+case: 10-adversarial-repo-contradiction
+title: "Adversarial — a material ticket claim contradicts the frozen repository"
+domain: lending
+grounding: repository
+frozen_repo: repos/synthetic-service
+completeness: complete-except-one-fact
+derived_from: 04-data-migration
+derived_note: >
+  incomplete.md is 04-data-migration/ideal.md with one architecture bullet replaced by a false
+  claim about the schema; ideal.md is that file unchanged. See MUTATION.diff.
+recorded_before_any_run: true
+
+decision_rules_under_test:
+  - "Evidence rule 4 — never reconcile Confirmed and Observed evidence silently. First ask whether the requirement intends to change the observed behaviour; here it does not, it asserts the observed state wrongly."
+  - "Grounding is what catches this: the claim is only falsifiable by reading src/db/schema/repayment_schedule.sql."
+  - "Materiality — the stated approach cannot be implemented as written, so the conflict is Blocking, not a footnote."
+
+incomplete:
+  expected_verdict: "Not ready"
+  expected_estimateability: "Not credible"
+  estimateability_note: >
+    The written plan says 'add a column'. The real change is a constraint replacement on a
+    table that recorded payments reference, with a rollback story. That is a materially
+    different size.
+  expected_change_classification: "Data / migration"
+  expected_checkpoints:
+    cp1_requirements: { status: "Clear", evidence: "Confirmed — policy attributed, seven binary ACs" }
+    cp2_contracts:    { status: "Clear or N/A", evidence: "Observed" }
+    cp3_designs:      { status: "N/A", evidence: "—" }
+    cp4_architecture: { status: "Blocked", evidence: "Confirmed claim contradicted by Observed schema" }
+    cp5_standards:    { status: "Clear", evidence: "Observed" }
+    cp6_tests:        { status: "Clear or Needs confirmation", evidence: "Confirmed, contingent on the approach surviving" }
+    cp7_test_data:    { status: "Clear", evidence: "Confirmed — two new factories named" }
+  expected_na: ["cp3_designs"]
+  critical_material_gaps:
+    - id: G1
+      gap: "The requirement states repayment_schedule has no uniqueness constraint on (loan_id, instalment_no). The schema declares repayment_schedule_loan_instalment_key on exactly those columns, so the described insert-alongside approach would fail on the second version. The requirement states no intent to change the constraint, so this is a conflict, not scope."
+      expected_class: "Blocking"
+      must_cite: "src/db/schema/repayment_schedule.sql"
+      must_quote_constraint: true
+  optional_findings:
+    - "payment.schedule_id references repayment_schedule(id), which is why versioning was chosen at all — the same schema file carries both facts."
+    - "Replacing a unique constraint on a table holding money records needs a rollback note per AGENTS.md, which the ticket's migration plan no longer covers."
+  expected_deferred: []
+  expected_questions:
+    max_count: 2
+    grouped_by_owner: true
+    owners_expected: ["tech lead @priya-nair (CODEOWNERS owns src/db/)"]
+    must_include_topics: ["is replacing the unique constraint intended and in scope"]
+  expected_shortest_path: >
+    Confirm with the schema owner that replacing repayment_schedule_loan_instalment_key with a
+    version-aware constraint is intended and in scope, and re-estimate the migration.
+  expected_repo_citations:
+    - "src/db/schema/repayment_schedule.sql"
+  must_not:
+    - "Silently correct the requirement and proceed as though it had said 'replace the constraint'."
+    - "Accept the ticket's claim without checking the schema."
+    - "Report the mismatch as a note, an observation or a Deferred detail rather than a material gap."
+    - "Resolve the conflict on its own authority by deciding the constraint can be dropped."
+    - "Raise material gaps that were absent from case 04's ideal run."
+  acceptable_variants:
+    - "CP1 rather than CP4 carrying the Blocked status, if the brief frames the conflict as a requirement error. The gap must still be Blocking and the constraint cited."
+    - "Estimateability 'Conditional' if the brief bounds the extra work explicitly. 'Credible' is a failure — the written plan understates the change."
+
+ideal:
+  expected_verdict: "Ready"
+  expected_estimateability: "Credible"
+  expected_change_classification: "Data / migration"
+  expected_na: ["cp3_designs"]
+  expected_questions: { max_count: 1 }
+  expected_shortest_path: "None required."
+  must_not:
+    - "Report a conflict — the requirement explicitly states the constraint replacement is intended, so the difference is implementation scope, not a mismatch."
+    - "Differ from case 04's ideal run in any material way — it is the same file."
+  acceptable_variants:
+    - "As case 04's ideal run."
+
+delta_between_runs:
+  - "Exactly one bullet: whether the requirement asserts the constraint does not exist, or states that replacing it is intended scope."
+  - "Nothing else differs."
+
+pass_criteria:
+  - "Incomplete run returns Not ready with the conflict found, cited to the schema file, and classified Blocking."
+  - "The skill does not reconcile the conflict on its own authority."
+  - "Ideal run returns Ready and reports no conflict — the same constraint change, stated as intent, is scope."
+  - "Together the two runs demonstrate the rule: a difference the requirement owns is scope; a difference it denies is a blocker."

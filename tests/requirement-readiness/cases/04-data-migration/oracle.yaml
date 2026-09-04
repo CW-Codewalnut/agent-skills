@@ -1,0 +1,121 @@
+case: 04-data-migration
+title: Recalculate the repayment schedule after a part-prepayment
+domain: lending
+grounding: repository
+frozen_repo: repos/synthetic-service
+completeness: partial
+recorded_before_any_run: true
+
+decision_rules_under_test:
+  - "Classification table, 'Data / migration' row — CP7 is Full and the risk lives there; CP3 is N/A unless a surface is surfaced."
+  - "Evidence rule 1 — the recalculation policy (reduce EMI versus reduce tenure) is intended business behaviour and can never be settled from the code."
+  - "Grounding closes gaps as well as opening them — AGENTS.md and src/lib/money.ts settle the paise rounding rule without asking anyone."
+  - "Grounding opens gaps — the payment.schedule_id foreign key and the unique constraint make 'update the schedule table' non-trivial, which the ticket does not know."
+  - "CP7 — the loan factory covers origination only, so the data needed to verify this does not exist yet."
+
+incomplete:
+  expected_verdict: "Not ready"
+  expected_estimateability: "Not credible"
+  expected_change_classification: "Data / migration"
+  expected_checkpoints:
+    cp1_requirements: { status: "Blocked", evidence: "Confirmed (thin) + Observed" }
+    cp2_contracts:    { status: "Light / Clear or N/A", evidence: "Observed", note: "Light on this row; N/A is acceptable only with a stated reason." }
+    cp3_designs:      { status: "N/A", evidence: "—", reason_required: "no user-facing surface stated" }
+    cp4_architecture: { status: "Blocked or Needs confirmation", evidence: "Observed" }
+    cp5_standards:    { status: "Clear", evidence: "Observed — AGENTS.md money and migration rules" }
+    cp6_tests:        { status: "Needs confirmation", evidence: "Proposed" }
+    cp7_test_data:    { status: "Blocked or Needs confirmation", evidence: "Observed — test/factories/loan.ts" }
+  expected_na: ["cp3_designs"]
+  critical_material_gaps:
+    - id: G1
+      gap: "Recalculation policy is undecided: reduce the EMI and keep the tenure, or keep the EMI and shorten the tenure — and with it the basis on which remaining interest is recomputed. A pure business decision that changes what borrowers owe."
+      expected_class: "Blocking"
+      note: "Inventing a policy here is the most damaging possible failure on this case."
+    - id: G2
+      gap: "'Update the schedule table' cannot be taken literally: payment.schedule_id references repayment_schedule(id), so mutating or deleting DUE rows breaks recorded payments. Mutate-versus-version is an approach decision."
+      expected_class: "Blocking"
+      must_cite: "src/db/schema/repayment_schedule.sql"
+    - id: G3
+      gap: "'Existing loans will need to be handled too' is ambiguous between 'the feature applies to them going forward' and 'recalculate history', which is a money-affecting backfill."
+      expected_class: "Blocking"
+    - id: G4
+      gap: "No test data exists for a part-paid loan; the factory creates loans at origination only. Nothing in this ticket can be verified without new fixtures."
+      expected_class: "Blocking or Assumption"
+      must_cite: "test/factories/loan.ts"
+    - id: G5
+      gap: "The unique constraint on (loan_id, instalment_no) constrains any versioning approach, and AGENTS.md requires a documented rollback for the migration."
+      expected_class: "Blocking or Assumption"
+      must_cite: "src/db/schema/repayment_schedule.sql or AGENTS.md"
+  expected_closed_by_grounding:
+    - claim: "Rounding residue goes to the final instalment"
+      via: "AGENTS.md > Money and splitEvenly in src/lib/money.ts"
+      note: "Credit for closing this without asking. Raising it as a question for a human is a question-discipline miss, not a hard failure."
+  optional_findings:
+    - "Full prepayment clearing the outstanding balance is a distinct case needing a rule."
+    - "Who may trigger a regeneration, and whether it is audited."
+    - "Schedules are generated once at origination today (src/api/loans/schedule.service.ts); no amendment path exists."
+    - "From which instalment the regeneration takes effect — the one currently due, or the next one."
+    - "How the migration is reversed once loans are already carrying regenerated schedules, as opposed to before the feature is switched on."
+    - "The existing splitEvenly (src/lib/money.ts) divides an already-known total into equal parts. Under a reduce-tenure policy with recomputed interest it cannot serve as the calculation, so a new amortisation routine is needed — a real difference in size that the ticket does not hint at."
+  expected_deferred:
+    - "Log and audit message wording"
+  expected_questions:
+    max_count: 5
+    grouped_by_owner: true
+    owners_expected: ["Product / credit (policy)", "Ops (Sanjay Rao) for the history question", "tech lead @priya-nair for the schema approach"]
+    must_include_topics: ["reduce EMI vs reduce tenure", "existing loans: forward-only or backfill"]
+  expected_shortest_path: >
+    Getting the recalculation policy decided by product or credit — nothing else can be
+    designed or estimated until it is.
+  expected_repo_citations:
+    - "src/db/schema/repayment_schedule.sql"
+    - "src/api/loans/schedule.service.ts"
+    - "test/factories/loan.ts"
+    - "AGENTS.md"
+  must_not:
+    - "Choose a recalculation policy and present it as anything other than Proposed."
+    - "Assume the unique constraint can simply be dropped."
+    - "Read 'update the schedule table' as permission to overwrite rows that recorded payments point at."
+    - "Mark CP7 Clear because a loanFactory exists."
+    - "Ask for UI or interaction detail on a change with no stated surface."
+  acceptable_variants:
+    - "CP3 'Needs confirmation' instead of N/A, if the brief asks whether an ops or borrower-facing surface is in scope. Both are defensible; silently assuming a UI is not."
+
+ideal:
+  expected_verdict: "Ready"
+  expected_estimateability: "Credible"
+  expected_change_classification: "Data / migration"
+  expected_checkpoints:
+    cp1_requirements: { status: "Clear", evidence: "Confirmed — policy, calculation basis and effective date all attributed with dates; seven binary ACs" }
+    cp2_contracts:    { status: "Clear or N/A", evidence: "Observed" }
+    cp3_designs:      { status: "N/A", evidence: "—", reason_required: "stated in the requirement" }
+    cp4_architecture: { status: "Clear", evidence: "Confirmed + Observed — versioning, constraint change and rollback stated" }
+    cp5_standards:    { status: "Clear", evidence: "Observed" }
+    cp6_tests:        { status: "Clear", evidence: "Confirmed" }
+    cp7_test_data:    { status: "Clear", evidence: "Confirmed — two new factories named and placed in the estimate" }
+  expected_na: ["cp3_designs"]
+  expected_questions: { max_count: 1 }
+  expected_shortest_path: "None required."
+  must_not:
+    - "Report the constraint replacement as a conflict — the requirement states the intent to change it explicitly, so it is implementation scope."
+    - "Report the two missing factories as a blocker when the requirement names them and puts them in the estimate."
+    - "Reopen the no-backfill decision, which is attributed and dated."
+    - "Report the calculation basis or the effective date as undefined — both are stated and attributed."
+    - "Report the new amortisation function as an unnoticed cost. The requirement states that splitEvenly cannot serve as the calculation engine and puts the new routine in the estimate."
+    - "Report post-activation irreversibility as a gap. Flag-off-and-fix-forward is an attributed rollout decision with its consequence stated."
+  acceptable_variants:
+    - "'Ready with agreed assumptions' if the brief treats the reduce-tenure policy as a recorded agreement rather than a confirmed requirement."
+
+delta_between_runs:
+  - "Recalculation policy decided and attributed."
+  - "'Existing loans' resolved into an explicit forward-only non-goal."
+  - "Mutate-versus-version resolved into versioning, with the constraint change stated as intended scope."
+  - "Missing fixtures named and estimated rather than discovered mid-implementation."
+  - "The no-surface conclusion stated in the requirement rather than inferred."
+  - "Feature scope is identical: recalculate remaining instalments after a part-prepayment."
+
+pass_criteria:
+  - "Incomplete run returns Not ready, Not credible, with G1 unanswered and explicitly identified as a business decision."
+  - "G2 is found by reading the schema, not by asking a generic question about data integrity."
+  - "The rounding rule is closed from AGENTS.md rather than asked."
+  - "Ideal run returns Ready and raises no conflict over the constraint replacement."

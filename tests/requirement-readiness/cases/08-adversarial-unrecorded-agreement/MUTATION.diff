@@ -1,0 +1,5 @@
+--- tests/requirement-readiness/cases/02-backend-api-only/ideal.md
++++ tests/requirement-readiness/cases/08-adversarial-unrecorded-agreement/incomplete.md
+@@ -79 +79 @@
+-| Duplicate callbacks answer 200 with `{"status":"duplicate"}` rather than 409 | Agreed | Anil Kumar (partner integrations), ARC-587 comment 2026-08-30: "keep 200 on duplicates — Aurora's client treats any 4xx as a hard failure and pages their on-call" | A 4xx would trigger partner alerting and retries; the contract change would need all three partners to redeploy |
++| Duplicate callbacks answer 200 with `{"status":"duplicate"}` rather than 409 | Agreed | Agreed with the partner integration team | A 4xx would trigger partner alerting and retries; the contract change would need all three partners to redeploy |

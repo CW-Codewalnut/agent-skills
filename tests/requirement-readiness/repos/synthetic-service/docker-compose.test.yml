@@ -1,0 +1,4 @@
+# SYNTHETIC FIXTURE
+services:
+  postgres: { image: postgres:16, environment: { POSTGRES_DB: arcline_test } }
+  redis:    { image: redis:7 }
