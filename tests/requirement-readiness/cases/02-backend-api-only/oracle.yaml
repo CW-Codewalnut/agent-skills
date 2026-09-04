@@ -80,7 +80,7 @@ ideal:
   estimateability_note: "Conditional because the estimate rests on the two recorded assumptions (duplicate response code, 90-day retention)."
   expected_change_classification: "Backend / API only"
   expected_checkpoints:
-    cp1_requirements: { status: "Clear", evidence: "Confirmed — nine binary ACs including concurrency, the missing-header case, the reversal path and the failed-write rollback" }
+    cp1_requirements: { status: "Clear", evidence: "Confirmed — ten binary ACs including identical and different-event concurrency, the missing-header case, the reversal path and the failed-write rollback" }
     cp2_contracts:    { status: "Clear", evidence: "Confirmed — key availability confirmed by a named owner with a date; response change stated" }
     cp3_designs:      { status: "N/A", evidence: "—" }
     cp4_architecture: { status: "Clear", evidence: "Observed + Confirmed — separate expiring receipt table, uniqueness at the database, migration pattern and rollback cited" }

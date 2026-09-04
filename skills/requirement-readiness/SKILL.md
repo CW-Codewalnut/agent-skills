@@ -48,7 +48,7 @@ Grounding closes gaps as well as opening them, but it only ever proves current s
 | Copy / config / flag | Light | N/A | Where it renders | N/A | Yes | Light | N/A |
 | Spike | What question must it answer, timebox, closing artefact | N/A | N/A | N/A | Light | N/A | As needed |
 
-State the classification in one line. Classify the **requested scope**, not a larger solution the skill could invent. Grounding may reactivate a checkpoint when positive Observed or Confirmed evidence reveals a relevant boundary or risk; it does not reclassify the change merely because an alternative implementation is possible or an expected file was not found. Change the classification only when the requirement or repository positively establishes that the requested scope itself is different.
+State the classification in one line. Classify the **requested scope**, not a larger solution the skill could invent. Once stated, keep that label: grounding may reactivate a checkpoint when positive Observed or Confirmed evidence reveals a relevant boundary or risk, but record that as "CP2 reactivated", not as a new change type. For example, a ticket requesting a UI change against an existing endpoint remains **UI change, existing API** even when grounding shows that one proposed solution would need a new endpoint. Change the classification only when Confirmed scope itself changes.
 
 **4. Assess the seven checkpoints** against the decision rules below.
 
@@ -89,6 +89,13 @@ All determinism lives here. Every invocation needs these.
 Toast wording is Deferred. Whether an export covers the current page or all matching rows is material — it changes the query, the contract, the timeout behaviour and the estimate.
 
 Apply the test to discoveries made by the skill too. Repository findings do not become stakeholder questions merely because they were discovered during grounding. If a Confirmed requirement already lets the developer choose among equivalent implementation mechanisms, record the choice as Deferred or omit it.
+
+Promote a candidate finding to a material gap only in this order:
+
+1. Name the missing or conflicting fact directly supported by the supplied material or repository. A hypothetical failure mode is not yet a gap.
+2. Complete the counterfactual: "If the answer is different, this specific behaviour, contract, dependency, approach or estimate changes." If that sentence is speculative or names only extra hardening, defer or omit the finding.
+3. If a wrong answer would invalidate or materially waste work, classify it Blocking. If the same core approach can proceed safely and reversibly on a proposed answer, classify it Assumption.
+4. Stop at the earliest upstream gap. Do not create additional questions, acceptance criteria or test scenarios for downstream choices that cannot be decided until it closes.
 
 ### Evidence
 
@@ -234,6 +241,8 @@ A formal Figma file is not required. A Confirmed Figma frame, an agreed mockup o
 Output the four or five rules that bear on this change: which directory the module goes in, how errors surface in this stack, whether tests sit beside the source, the commit prefix. Not a style guide.
 
 **Typical gap:** no relevant standards exist. Say so and apply the materiality test. If the remaining choices are non-material, mark them Deferred, propose minimal working defaults, and make clear they are not team policy; the checkpoint can be Clear on the Observed absence of standards. If a missing convention could change the approach or verification, it needs confirmation. Presenting an invented convention as existing team policy is worse than having none.
+
+With no repository access, the absence of standards is not Observed. Mark this checkpoint **Needs confirmation**, state that repository standards were not inspected, and do not let that status block Ready when discovering the applicable conventions is routine start-of-work activity that cannot materially change the approach or estimate. Never mark it Clear from supplied requirement text alone.
 
 **N/A:** never, though it is often two lines.
 

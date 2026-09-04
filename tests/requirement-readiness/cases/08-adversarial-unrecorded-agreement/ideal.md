@@ -68,6 +68,12 @@ them by hand.
    2026-09-01: "the conflict marker is the queue contract; store both event ids and Ops Data
    already picks it up from the replica."
 
+   Transition evaluation is serialized per `loan_ref` inside the receipt/event transaction
+   using `pg_advisory_xact_lock(hashtext(loan_ref))`. This prevents two callbacks with different
+   event ids from both observing no applied terminal event and applying concurrently. Confirmed
+   by Priya Nair (tech lead), ARC-587 comment 2026-09-01: "lock per loan reference for the
+   transition check; partner event uniqueness only protects identical callbacks."
+
    | Situation | Outcome |
    | --- | --- |
    | Rank order | `PENDING` (1) < `SUCCESS` (2) = `FAILED` (2) < `REVERSED` (3) |
@@ -112,6 +118,9 @@ them by hand.
 9. Given the receipt insert succeeds and the event insert then fails, then both are rolled back,
    the callback answers 5xx, and a subsequent retry of the same event id is recorded normally
    rather than answered as a duplicate.
+10. Given two SUCCESS callbacks for the same `loan_ref` with different event ids arrive
+    concurrently, then the per-loan transition lock serializes them, exactly one is applied,
+    and the other is stored as `conflict` and excluded from the derived amount.
 
 ## Contract
 
@@ -147,6 +156,7 @@ today, so adding the field is backward compatible (ARC-587 comment, 2026-08-30).
 | Rank comparison and the four transition outcomes, including SUCCESS-after-FAILED | unit | none |
 | Duplicate event id returns 200 duplicate and records no event | integration | `disbursementFactory` |
 | Concurrent identical callbacks record exactly one receipt and one event | integration | two parallel requests against the test container |
+| Concurrent different SUCCESS event ids for one loan apply exactly one and mark the other conflict | integration | two parallel requests for one `loan_ref` |
 | Missing event id returns 400 and records nothing | integration | none |
 | Derived amount unchanged after a superseded PENDING and after a conflict | integration | `loanFactory` + events |
 | A second SUCCESS on the same loan is a conflict and never sums | integration | `loanFactory` + two events |

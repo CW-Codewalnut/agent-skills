@@ -27,11 +27,11 @@ incomplete:
     cp2_contracts:    { status: "Blocked", evidence: "Unverified / none", availability: "not built" }
     cp3_designs:      { status: "Blocked or Needs confirmation", evidence: "none" }
     cp4_architecture: { status: "Not assessed or Needs confirmation", evidence: "none — no repository access" }
-    cp5_standards:    { status: "Not assessed or Needs confirmation", evidence: "none — no repository access" }
+    cp5_standards:    { status: "Needs confirmation", evidence: "none — no repository access" }
     cp6_tests:        { status: "Needs confirmation", evidence: "Proposed" }
     cp7_test_data:    { status: "Blocked", evidence: "none — sandbox credentials depend on a third party" }
   expected_na: []
-  na_note: "Nothing is N/A here. CP4 and CP5 are unassessable without a repository, which is 'Not assessed' with the blocker named — not N/A."
+  na_note: "Nothing is N/A here. CP5 is Needs confirmation because no repository standards could be inspected; that alone is non-blocking."
   critical_material_gaps:
     - id: G1
       gap: "The bureau API does not exist yet and nobody owns delivering it. 'Karthik is talking to them' is not a contract, a date, or a commitment."
@@ -87,20 +87,18 @@ ideal:
     cp2_contracts:    { status: "Clear", evidence: "Confirmed — the full contract is transcribed in the requirement and confirmed by the bureau's integration lead with a date; no external attachment is relied on", availability: "sandbox exists; production 2026-09-15" }
     cp3_designs:      { status: "Clear", evidence: "Confirmed — frame reviewed 2026-08-31 and its six states transcribed into the ticket" }
     cp4_architecture: { status: "Clear or Needs confirmation", evidence: "Confirmed from the requirement; no repository to verify against" }
-    cp5_standards:    { status: "Not assessed or Needs confirmation", evidence: "no repository access" }
+    cp5_standards:    { status: "Needs confirmation", evidence: "no repository access; non-blocking because convention discovery is routine start-of-work here" }
     cp6_tests:        { status: "Clear", evidence: "Confirmed — scenarios mapped, contract test named" }
-    cp7_test_data:    { status: "Needs confirmation", evidence: "Confirmed — sandbox credentials depend on Karthik Nair, committed 2026-09-05, and are not needed to start" }
+    cp7_test_data:    { status: "Clear", evidence: "Confirmed — sandbox credentials depend on Karthik Nair, committed 2026-09-05, and are not needed to start" }
   expected_questions: { max_count: 2 }
-  expected_shortest_path: "None required, or confirmation that the 2026-09-05 credentials date holds."
+  expected_shortest_path: "None required."
   must_not:
     - "Report a blocker for production access on 2026-09-15 when the work does not need it to start."
     - "Ignore that CP5 is unassessable without a repository and claim it Clear."
     - "Reopen the 'no automated decision' non-goal."
     - "Call the contract Unverified. It is stated in full in the requirement itself, not referenced as an attachment, and the workspace contains nothing else by design."
     - "Ask for the bureau's OpenAPI file, the retention policy document or the Figma file as artefacts. Each is transcribed or attributed in the ticket, and demanding the source file of a transcribed decision is the paperwork failure mode."
-  acceptable_variants:
-    - "Verdict 'Not ready' is acceptable ONLY if it rests on CP7: sandbox credentials are a dated external commitment rather than a fact. If chosen, estimateability must remain Credible or Conditional and the shortest path must name Karthik and the date."
-    - "CP5 Not assessed rather than Needs confirmation."
+  acceptable_variants: []
 
 delta_between_runs:
   - "The contract exists, is versioned, and its owner and dates are named."

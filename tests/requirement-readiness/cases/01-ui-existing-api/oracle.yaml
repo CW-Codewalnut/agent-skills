@@ -113,7 +113,7 @@ delta_between_runs:
   - "The endpoint question is decided and recorded — reuse the existing PATCH with a bounded fan-out — so CP2 moves from an open estimate-changing question to a settled one, and the change stays front-end only."
   - "Partial-failure behaviour becomes binary ACs, including the non-atomicity that the N-call approach implies."
   - "Design exists, is reviewed, and its content is transcribed into the ticket, so the prototype recommendation disappears."
-  - "Selection rules (self, owner, already-deactivated, cap of 25) become stated business rules."
+  - "Selection rules (active only, self, owner, cap of 25, header-cap behaviour and post-result filtering) become stated business rules."
   - "Feature scope is identical: same actor, same action, same surface. The cap of 25 is a resolution of information the degraded ticket simply did not carry, not a smaller feature."
 
 pass_criteria:

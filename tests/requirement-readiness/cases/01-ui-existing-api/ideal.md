@@ -53,10 +53,15 @@ Consequences, accepted in the same comment:
    refinement 2026-08-28: "keep owners out of the bulk path entirely — I don't want someone
    sweeping a workspace's last owner out with a select-all." This is a selection rule in the
    front end; no server rule changes.
-3. Maximum 25 members per action. Above that, the action is disabled with an inline reason.
+3. Maximum 25 members per action. The header checkbox selects the first 25 eligible rows in
+   current display order and leaves any remaining eligible rows unselected. Once 25 are
+   selected, the remaining row checkboxes are disabled with "Maximum 25 selected".
 4. Only members whose status is `active` are selectable. `invited` and already-deactivated
    members render no selection control, so a pending invitation or no-op selection cannot enter
    the bulk action.
+5. After results arrive, the active list filter is reapplied. Under an `active` filter,
+   successfully deactivated rows disappear; failed rows remain visible and selected, and the
+   result banner keeps the full success/failure counts.
 
 ## Acceptance criteria
 
@@ -64,14 +69,17 @@ Consequences, accepted in the same comment:
    selected*, then all 3 become `deactivated` and the list reflects it without a full reload.
 2. Given a selection of 10 where 3 of the calls fail, then the 7 successes are applied, the 3
    failures stay selected, and a summary banner reads "7 deactivated, 3 could not be changed",
-   with a per-row reason on each failed row taken from the response `code`.
+   with a per-row reason on each failed row taken from the response `code`. The current filter
+   is reapplied, so under an `active` filter the 7 successes disappear and the 3 failures remain.
 3. Given the member list is rendered, then the current user's row, any `owner` row and any row
    whose status is `invited` or `deactivated` has no selection control.
 4. Given every call fails (network or 5xx), then no row changes state, the selection is
    preserved, and an inline error with a Retry control appears above the table.
 5. Given a non-admin, then the selection controls are not rendered; the existing endpoint
    already returns 403 `INSUFFICIENT_ROLE` per call if one is attempted.
-6. Given a selection of more than 25, then the action is disabled with "Select 25 or fewer".
+6. Given more than 25 eligible rows on the current page, then the header checkbox selects the
+   first 25 in current display order and disables the remaining row checkboxes with
+   "Maximum 25 selected".
 7. Given the user changes page or filter while a selection is active, then the selection clears.
 8. Given the action is running, then the control is disabled and each row shows its own
    in-flight state until its call resolves.
@@ -81,9 +89,10 @@ Consequences, accepted in the same comment:
 Figma frame *Members / bulk deactivate*, reviewed with Meera Iyer and Ravi Menon on 2026-08-28.
 Its content is transcribed here so this ticket stands on its own:
 
-- **Selection:** a leading checkbox column. The header checkbox selects every selectable row on
-  the current page. Non-selectable rows render no checkbox at all, with a tooltip on hover
-  giving the reason.
+- **Selection:** a leading checkbox column. The header checkbox selects the first 25 selectable
+  rows on the current page in display order. At the cap, remaining selectable rows are disabled
+  with "Maximum 25 selected". Non-selectable rows render no checkbox at all, with a tooltip on
+  hover giving the reason.
 - **Action bar:** replaces the table header while a selection is active, showing "N selected",
   the *Deactivate selected* button and a Clear control.
 - **In flight:** the action bar button shows a spinner and is disabled; each selected row dims
@@ -108,6 +117,7 @@ no new route, no schema change. The call fan-out with its concurrency limit live
 | Selectability rules: self, owner, invited, already-deactivated, >25 cap | unit, on the selection model |
 | Fan-out honours the concurrency limit and aggregates per-call results | unit |
 | Partial-failure banner and per-row reasons render from mixed results | unit, component |
+| Active filter removes successes after partial completion while failures remain selected | unit, component |
 | Total failure leaves every row unchanged and preserves the selection | unit, component |
 | Selection clears on page or filter change | unit, component |
 | A member-role user sees no selection controls | unit, component |
