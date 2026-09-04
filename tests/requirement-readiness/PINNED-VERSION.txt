@@ -1,11 +1,11 @@
 # requirement-readiness evaluation pin
 # git branch: codex/requirement-readiness
-# git head:   c68ad6e
+# git head:   2ee6f26
 # skill committed: yes
 
 ## skill under test
-3d2bf8e3a9045c0fc36604bc3a0b747064f7ec0d852b8d75ea2754dee05e78ae  skills/requirement-readiness/SKILL.md
-4b1d765e4955e501617afdfececd69300d5ca62294208c394976f42cb3188276  skills/requirement-readiness/assets/readiness-brief-template.md
+cd4c740dd1d858821c06b8ce6b08fa242e09bfa90c90a48477ca24868e19d801  skills/requirement-readiness/SKILL.md
+13838b2a018db729050ab1281c8b03333ab9cf37111065df18ab3b455262a16e  skills/requirement-readiness/assets/readiness-brief-template.md
 661daf4b1bb23365d4f5818b24998c2bedf9837cfbda865fcac58f0652c631da  skills/requirement-readiness/references/examples.md
 
 ## fixtures and oracles
@@ -15,7 +15,7 @@ b92cab8f0a5b194013e3fc6c1f995c4c14dba056f0c78c07ecea7c657b6c762b  tests/requirem
 448da21e9c37443e1faf9b78652b13ac7b87481cc2bb21a2857dc48e897a9285  tests/requirement-readiness/cases/02-backend-api-only/ideal.md
 d1a085e3cea16d3685043ff9766810d816848ad48f9fc610f72d3ecdeb2c9964  tests/requirement-readiness/cases/02-backend-api-only/incomplete.md
 73501465e8270479afc740c3e5e5bf586c87613eec8fecb3eaf5a776e42d5522  tests/requirement-readiness/cases/02-backend-api-only/oracle.yaml
-fa32129c2d26eba1e9c3595a83ba0d5eb72d7051dc76a8a7db54d4ad15bf851d  tests/requirement-readiness/cases/03-full-stack-integration/ideal.md
+84b8919cd88f1fcead2851639ef973a7bec9af6b36b81dfc93c6858c6e7887e2  tests/requirement-readiness/cases/03-full-stack-integration/ideal.md
 9264d6ba6a30d12302d8c56d561d458ba13d7a4731691f884b93977d2ffee96f  tests/requirement-readiness/cases/03-full-stack-integration/incomplete.md
 2a556293cceafcb39daaea9e1aaafc065bffe9b03fe73f7abd779a9bd5f3d807  tests/requirement-readiness/cases/03-full-stack-integration/oracle.yaml
 a19aec28abdd4fbb588f5d27060d531df7af5feac724f9ff6ad7c5462589965f  tests/requirement-readiness/cases/04-data-migration/ideal.md
