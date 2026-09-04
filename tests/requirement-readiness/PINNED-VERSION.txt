@@ -1,12 +1,12 @@
 # requirement-readiness evaluation pin
 # git branch: codex/requirement-readiness
-# git head:   3e69bcc
+# git head:   a61de04
 # skill committed: yes
 
 ## skill under test
-1d41a5c736bb4aa0cb20f177c42f2ad9584b0d98a04d6b60bdb91b749e8f3300  skills/requirement-readiness/SKILL.md
+f0e0a44edad64627262989b3c48094f22b92d456b87327215b3895a9a2c2d6b9  skills/requirement-readiness/SKILL.md
 13838b2a018db729050ab1281c8b03333ab9cf37111065df18ab3b455262a16e  skills/requirement-readiness/assets/readiness-brief-template.md
-661daf4b1bb23365d4f5818b24998c2bedf9837cfbda865fcac58f0652c631da  skills/requirement-readiness/references/examples.md
+7cddf4136f7509174a81da721c77dfa92412c8f7594bd410fe030838e5c239ee  skills/requirement-readiness/references/examples.md
 
 ## fixtures and oracles
 1840e740ed390dffbaeb0e975111446ac01d0ae5f18c5117a381f5a2453ad43b  tests/requirement-readiness/cases/01-ui-existing-api/ideal.md
