@@ -22,6 +22,10 @@ The skill:
 
 It does **not** create a full PRD, perform broad product discovery, prove that implementation is complete, or require heavyweight documentation for a small change. It can consume product-management output, but it operates downstream at the point where a developer picks up a requirement.
 
+### Working with product management
+
+When a product-management skill or product owner has already produced a PRD or discovery output, Requirement Readiness consumes the relevant story-level decisions instead of repeating that work. It checks whether that slice is concrete enough for implementation across behaviour, contracts, interaction, dependencies, tests, and test data. Any unresolved business decision goes back to its accountable owner as a focused question or clearly Proposed artefact; the skill does not expand the story into another discovery exercise.
+
 ## The seven checkpoints
 
 | # | Checkpoint | What the developer needs to know |
@@ -223,7 +227,7 @@ The suite covers all seven change classifications and a range of incomplete, com
 
 See the committed [RC6 full scorecard](../../tests/requirement-readiness/results/2026-09-04-rc6-scorecard.md) and [RC7 focused scorecard](../../tests/requirement-readiness/results/2026-09-04-rc7-targeted-scorecard.md) for the evidence and exact limitations.
 
-**Current decision:** ready for team first-draft review. This is not a commercial general-availability claim. Before external release, run the full 20-case matrix against the final runtime pin and pilot the skill on real tickets in at least one representative client repository. Re-run/delta behaviour also remains a documented suite coverage gap.
+**Current decision:** ready for team first-draft review. The RC7 focused gate does not support a suite-wide readiness or release-pin claim: because the corrected classification rule is exercised across the suite, the full 20-case matrix must pass against the final runtime pin before either claim is made. A real-ticket pilot in at least one representative client repository is also required before commercial general availability. Re-run/delta behaviour remains a documented suite coverage gap.
 
 ## Known limits
 

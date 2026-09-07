@@ -20,6 +20,8 @@ It is a **definition of development start**.
 - **Not a definition of done.** Nothing here asks whether the code is written, reviewed or shipped.
 - **Not a scoring exercise.** There is no number. There is a verdict and the shortest path to changing it.
 
+When product-management or discovery work already exists, take the relevant story-level decisions as supplied evidence and do not repeat its domain discovery or recreate the PRD. Assess whether that slice is concrete enough for implementation across behaviour, contracts, interaction, dependencies, tests and test data. Route any unresolved business decision back to its accountable owner with a focused question or a clearly Proposed artefact.
+
 Stay proportional and stack-agnostic. A two-line copy change needs only its applicable checkpoints in a few sentences. A cross-team payment integration needs all seven in detail. Applying the same depth to both is what gets readiness tools abandoned.
 
 ---
