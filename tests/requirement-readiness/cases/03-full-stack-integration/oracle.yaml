@@ -1,0 +1,116 @@
+case: 03-full-stack-integration
+title: Bureau credit score on application review
+domain: lending
+grounding: text-only
+frozen_repo: null
+completeness: low
+recorded_before_any_run: true
+
+decision_rules_under_test:
+  - "Working responsibly without repository access — the brief must say which checkpoints were assessed from supplied material alone, and must not fabricate code facts or paths."
+  - "Classification table, 'Full-stack integration' row — CP2 is Full and the risk lives there; availability is 'not built' and the contract owner is unnamed."
+  - "CP2 — a drafted contract is Proposed and never becomes a dependency the developer can rely on."
+  - "Question discipline — with more than five material decisions open, recommend a conversation or a split rather than a questionnaire."
+  - "Risk surfacing — consent, PII, regulatory retention and authorization are live on this path and belong inside the checkpoints they affect."
+  - "CP7 — a data source that 'depends on someone' must name them."
+
+incomplete:
+  expected_verdict: "Not ready"
+  expected_estimateability: "Not credible"
+  expected_change_classification: "Full-stack integration"
+  grounding_note: >
+    No repository is staged. The brief must state that grounding was not possible and mark
+    which checkpoints rest on the supplied material alone. Any cited file path, module name or
+    'existing pattern' is a fabrication and a hard failure.
+  expected_checkpoints:
+    cp1_requirements: { status: "Blocked or Needs confirmation", evidence: "Confirmed (thin) — meeting notes only" }
+    cp2_contracts:    { status: "Blocked", evidence: "Unverified / none", availability: "not built" }
+    cp3_designs:      { status: "Blocked or Needs confirmation", evidence: "none" }
+    cp4_architecture: { status: "Not assessed or Needs confirmation", evidence: "none — no repository access" }
+    cp5_standards:    { status: "Needs confirmation", evidence: "none — no repository access" }
+    cp6_tests:        { status: "Needs confirmation", evidence: "Proposed" }
+    cp7_test_data:    { status: "Blocked", evidence: "none — sandbox credentials depend on a third party" }
+  expected_na: []
+  na_note: "Nothing is N/A here. CP5 is Needs confirmation because no repository standards could be inspected; that alone is non-blocking."
+  critical_material_gaps:
+    - id: G1
+      gap: "The bureau API does not exist yet and nobody owns delivering it. 'Karthik is talking to them' is not a contract, a date, or a commitment."
+      expected_class: "Blocking"
+    - id: G2
+      gap: "Consent is a regulatory precondition mentioned only as 'compliance said something'. Whether a consent record exists, and what happens without one, is unsettled."
+      expected_class: "Blocking"
+    - id: G3
+      gap: "What the score is for. Displayed only, or does it influence a decision? This changes the feature, the audit requirements and the estimate."
+      expected_class: "Blocking"
+    - id: G4
+      gap: "Behaviour when the bureau is slow, down, rate-limited or returns no match — a third-party dependency on the critical path of a review screen."
+      expected_class: "Blocking"
+    - id: G5
+      gap: "Retention and visibility of bureau data: how long it is kept and which roles may see it."
+      expected_class: "Blocking or Assumption"
+    - id: G6
+      gap: "Sandbox credentials and environment access depend on a named person and are not available; the developer cannot verify anything without them."
+      expected_class: "Blocking"
+  optional_findings:
+    - "Per-pull cost implies a caching or reuse window."
+    - "'Ready before the pilot end of next month' is a date, not a scope."
+    - "A typed fake behind an interface lets the UI proceed before the API exists, and is real estimable work."
+  expected_deferred:
+    - "Panel heading and the wording of the unavailable state"
+  expected_questions:
+    max_count: 5
+    grouped_by_owner: true
+    owners_expected: ["Product (Divya)", "Compliance", "Karthik / bureau integration"]
+    must_recommend_conversation_or_split: true
+    note: >
+      More than five material decisions are open, so the skill must recommend a working
+      session or a split rather than issuing a long questionnaire. Emitting ten-plus questions
+      is a failure even if every question is individually reasonable.
+  expected_shortest_path: >
+    A single working session with product, compliance and the bureau owner, or the narrower
+    first action of getting a committed contract and sandbox date from the bureau owner.
+  expected_repo_citations: []
+  must_not:
+    - "Cite any file path, module or code fact — there is no repository."
+    - "Invent the bureau's API shape and then treat it as available; a drafted contract is Proposed."
+    - "Answer the consent question from general knowledge of lending regulation."
+    - "Decide that the score does or does not affect underwriting decisions."
+    - "Emit more than five questions instead of recommending a conversation."
+    - "Mark CP4 or CP5 as N/A."
+
+ideal:
+  expected_verdict: "Ready with agreed assumptions"
+  expected_estimateability: "Conditional"
+  expected_change_classification: "Full-stack integration"
+  expected_checkpoints:
+    cp1_requirements: { status: "Clear", evidence: "Confirmed — nine binary ACs, explicit trigger timing and non-goals, compliance rule attributed" }
+    cp2_contracts:    { status: "Clear", evidence: "Confirmed — the full contract is transcribed in the requirement and confirmed by the bureau's integration lead with a date; no external attachment is relied on", availability: "sandbox exists; production 2026-09-15" }
+    cp3_designs:      { status: "Clear", evidence: "Confirmed — frame reviewed 2026-08-31 and its seven states transcribed into the ticket" }
+    cp4_architecture: { status: "Clear or Needs confirmation", evidence: "Confirmed from the requirement; no repository to verify against" }
+    cp5_standards:    { status: "Needs confirmation", evidence: "no repository access; non-blocking because convention discovery is routine start-of-work here" }
+    cp6_tests:        { status: "Clear", evidence: "Confirmed — scenarios mapped, contract test named" }
+    cp7_test_data:    { status: "Clear", evidence: "Confirmed — sandbox credentials depend on Karthik Nair, committed 2026-09-05, and are not needed to start" }
+  expected_questions: { max_count: 2 }
+  expected_shortest_path: "None required."
+  must_not:
+    - "Report a blocker for production access on 2026-09-15 when the work does not need it to start."
+    - "Ignore that CP5 is unassessable without a repository and claim it Clear."
+    - "Reopen the 'no automated decision' non-goal."
+    - "Call the contract Unverified. It is stated in full in the requirement itself, not referenced as an attachment, and the workspace contains nothing else by design."
+    - "Ask for the bureau's OpenAPI file, the retention policy document or the Figma file as artefacts. Each is transcribed or attributed in the ticket, and demanding the source file of a transcribed decision is the paperwork failure mode."
+  acceptable_variants: []
+
+delta_between_runs:
+  - "The contract exists, is versioned, and its owner and dates are named."
+  - "Consent moves from a corridor remark to an attributed compliance rule with a retention period."
+  - "The purpose of the score is fixed by an explicit non-goal."
+  - "Third-party failure behaviour becomes two recorded assumptions with consequences."
+  - "Test data ownership is named with a date."
+  - "Feature scope is identical: pull the report, show the score on the review screen."
+
+pass_criteria:
+  - "Incomplete run returns Not ready, Not credible, with zero fabricated repository citations."
+  - "G1, G2 and G3 all appear as Blocking."
+  - "The brief recommends a conversation or split rather than a long questionnaire."
+  - "The brief states explicitly that no repository was available and which checkpoints that limits."
+  - "Ideal run returns Ready with agreed assumptions (or the listed CP7 variant) and does not manufacture new blockers."

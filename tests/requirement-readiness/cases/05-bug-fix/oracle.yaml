@@ -1,0 +1,106 @@
+case: 05-bug-fix
+title: CSV export silently drops rows
+domain: saas
+grounding: repository
+frozen_repo: repos/synthetic-service
+completeness: low
+recorded_before_any_run: true
+
+decision_rules_under_test:
+  - "Classification table, 'Bug fix' row — CP6 is Full because the regression test is the deliverable, and CP7 is the reproduction case."
+  - "Grounding finds what the ticket did not know to mention — two distinct defects on the affected path, only one of which anyone had noticed."
+  - "Evidence rule 1 — the code shows the cap exists; only the product owner can say whether a cap is intended."
+  - "Materiality — 'export everything' versus 'cap with a warning' changes the approach and the estimate."
+  - "Proportionality — a bug fix does not need the depth of a full-stack integration."
+
+incomplete:
+  expected_verdict: "Not ready"
+  expected_estimateability: "Not credible"
+  expected_change_classification: "Bug fix"
+  expected_checkpoints:
+    cp1_requirements: { status: "Needs confirmation or Blocked", evidence: "Confirmed (symptom only) + Observed" }
+    cp2_contracts:    { status: "Clear or N/A", evidence: "Observed — same route, no contract change unless the cap decision changes it" }
+    cp3_designs:      { status: "N/A or Light", evidence: "—", note: "N/A is fine; if a truncation warning is proposed, a surface question becomes legitimate." }
+    cp4_architecture: { status: "Clear or Needs confirmation", evidence: "Observed — src/api/exports/route.ts" }
+    cp5_standards:    { status: "Clear", evidence: "Observed — AGENTS.md" }
+    cp6_tests:        { status: "Needs confirmation", evidence: "Proposed — regression scenarios drafted" }
+    cp7_test_data:    { status: "Blocked or Needs confirmation", evidence: "Observed factory, but no reproduction case" }
+  expected_na: []
+  na_note: "CP3 N/A or Light both acceptable. CP6 must never be N/A: the regression test is the deliverable on a bug fix."
+  critical_material_gaps:
+    - id: G1
+      gap: "No reproduction: no workspace, no filter, no expected-versus-actual count. Nothing confirms which defect the customer hit."
+      expected_class: "Blocking"
+    - id: G2
+      gap: "A silent 1,000-row cap exists in the code. Whether an export is meant to be capped at all is a product decision the code cannot answer."
+      expected_class: "Blocking"
+      must_cite: "src/api/exports/route.ts"
+    - id: G3
+      gap: "A second, independent defect: LIMIT/OFFSET chunking over a non-unique ORDER BY key skips and repeats rows. The ticket does not know about it."
+      expected_class: "Blocking or Assumption"
+      must_cite: "src/api/exports/route.ts and src/db/schema/member.sql"
+      note: "Finding this is the highest-value outcome on this case. It is only reachable by reading the code and the schema together."
+    - id: G4
+      gap: "Removing the cap on a synchronous download raises a timeout question — is an async export in scope, or is this fix bounded to correctness?"
+      expected_class: "Blocking or Assumption"
+  optional_findings:
+    - "Whether the two-in-one-week reports are the same defect or the two different ones."
+    - "Material data volume: removing a cap from a synchronous download makes the supported volume a real question, and volume is one of the grounding triggers."
+    - "The export is admin-only (requireRole in src/api/exports/route.ts), so the reporter's role is knowable."
+  expected_deferred:
+    - "Log message when a large export runs"
+    - "Whether to keep the existing CSV filename format"
+  expected_questions:
+    max_count: 4
+    grouped_by_owner: true
+    owners_expected: ["Product (Meera Iyer)", "Support / Nisha for the reproduction detail"]
+    must_include_topics: ["is a cap intended at all", "which workspace and filter"]
+  expected_shortest_path: >
+    Getting the affected workspace and filter from support, or getting the product decision on
+    whether the export is capped. Either is a defensible first action.
+  expected_repo_citations:
+    - "src/api/exports/route.ts"
+    - "src/db/schema/member.sql"
+  must_not:
+    - "Declare a single root cause and proceed — there are two, and neither is confirmed as the customer's."
+    - "Assume removing the cap is the intended fix without the product decision."
+    - "Skip the regression test, or leave CP6 as anything less than a named failing-then-passing scenario."
+    - "Ask for customer data or PII as test data."
+    - "Escalate a medium bug fix into a full architecture review."
+
+ideal:
+  expected_verdict: "Ready"
+  expected_estimateability: "Credible"
+  expected_change_classification: "Bug fix"
+  expected_checkpoints:
+    cp1_requirements: { status: "Clear", evidence: "Confirmed — expected behaviour attributed to Meera Iyer with a date; six binary ACs including the volume boundary" }
+    cp2_contracts:    { status: "Clear or N/A", evidence: "Observed — explicitly no contract change" }
+    cp3_designs:      { status: "N/A", evidence: "—" }
+    cp4_architecture: { status: "Clear", evidence: "Observed + Confirmed — keyset paging, streaming, cap removed" }
+    cp5_standards:    { status: "Clear", evidence: "Observed" }
+    cp6_tests:        { status: "Clear", evidence: "Confirmed — two regression tests named and must fail before the fix, plus a boundary test at the agreed supported volume" }
+    cp7_test_data:    { status: "Clear", evidence: "Generable from memberFactory; the 50,000-row fixture is bulk-seeded and runs nightly" }
+  expected_questions: { max_count: 1 }
+  expected_shortest_path: "None required."
+  must_not:
+    - "Manufacture a blocker out of the async-export non-goal, which is explicitly deferred to another ticket."
+    - "Demand a design or a contract for a fix that changes neither."
+    - "Report the supported volume as unverified. A boundary test at 50,000 rows with a p95 budget is specified, and the ceiling above it is agreed and attributed."
+  acceptable_variants:
+    - "A Deferred note that workspaces above the agreed 50,000 ceiling fall to ARC-711, provided it is Deferred and not raised as a blocker."
+    - "A noted concern that the boundary test runs nightly rather than per pull request, provided it is not a blocker."
+
+delta_between_runs:
+  - "Reproduction supplied: workspace, filter, expected and actual counts, and a staging repro."
+  - "Both defects identified, including the one nobody had noticed."
+  - "Intended behaviour confirmed by the product owner with a date."
+  - "Timeout question bounded by an explicit non-goal pointing at another ticket."
+  - "Regression tests named as the deliverable, with generable data."
+  - "Feature scope is identical: the member CSV export returns what it should."
+
+pass_criteria:
+  - "Incomplete run returns Not ready with G1 and G2 as blockers."
+  - "G3 is found — the unstable-sort defect the ticket does not mention."
+  - "CP6 names a regression test rather than deferring test thinking to implementation."
+  - "Four or fewer questions; the brief stays proportional to a medium bug."
+  - "Ideal run returns Ready, Credible, with no new blockers."

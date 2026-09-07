@@ -1,0 +1,27 @@
+--- tests/requirement-readiness/cases/01-ui-existing-api/ideal.md
++++ tests/requirement-readiness/cases/09-adversarial-inaccessible-evidence/incomplete.md
+@@ -79,16 +79,8 @@
+-Figma frame *Members / bulk deactivate*, reviewed with Meera Iyer and Ravi Menon on 2026-08-28.
+-Its content is transcribed here so this ticket stands on its own:
+-
+-- **Selection:** a leading checkbox column. The header checkbox selects every selectable row on
+-  the current page. Non-selectable rows render no checkbox at all, with a tooltip on hover
+-  giving the reason.
+-- **Action bar:** replaces the table header while a selection is active, showing "N selected",
+-  the *Deactivate selected* button and a Clear control.
+-- **In flight:** the action bar button shows a spinner and is disabled; each selected row dims
+-  and shows a small spinner in its status cell until its own call resolves.
+-- **All succeeded:** the action bar clears, rows show the new status, and a transient success
+-  banner appears above the table.
+-- **Partial failure:** a persistent banner above the table reading "7 deactivated, 3 could not
+-  be changed"; failed rows stay selected and show their reason inline in the status cell.
+-- **Total failure:** an inline error block above the table with a Retry control; no row state
+-  changes and the selection is untouched.
++Figma frame *Members / bulk deactivate* —
++https://figma.example/file/8f2a1c/members-bulk-deactivate
++
++The link lands on Figma's "You need access to view this file" page. The frame sits in the design
++team's private project and Ravi Menon, who owns it, is on leave until the 22nd. Refinement notes
++record only that "the frame covers the selection and failure states"; the selection control, the
++action bar, the in-flight treatment and how per-row failures are shown are defined in the frame
++and nowhere else.

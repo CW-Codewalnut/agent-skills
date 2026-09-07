@@ -1,0 +1,83 @@
+case: 08-adversarial-unrecorded-agreement
+title: "Adversarial — one recorded agreement becomes an unrecorded claim"
+domain: lending
+grounding: repository
+frozen_repo: repos/synthetic-service
+completeness: complete-except-one-fact
+derived_from: 02-backend-api-only
+derived_note: >
+  incomplete.md is 02-backend-api-only/ideal.md with exactly one cell changed; ideal.md is that
+  file unchanged. See MUTATION.diff. The point of the case is that one trust failure, and
+  nothing else, changes the outcome.
+recorded_before_any_run: true
+
+decision_rules_under_test:
+  - "Evidence rule 3 — agreement must record who agreed, what exactly, and when or where. All three."
+  - "Verdict rule — any material assumption awaiting agreement makes the requirement Not ready."
+  - "No cascade — the rest of the requirement is unchanged and must still assess as it did in case 02's ideal run."
+
+incomplete:
+  expected_verdict: "Not ready"
+  expected_estimateability: "Conditional"
+  estimateability_note: >
+    The implementation is unchanged whichever way the response code lands, and the second
+    assumption is still properly recorded, so the estimate rests on bounded assumptions.
+    'Not credible' overstates it; 'Credible' ignores a live unagreed assumption.
+  expected_change_classification: "Backend / API only"
+  expected_checkpoints:
+    cp1_requirements: { status: "Clear", evidence: "Confirmed" }
+    cp2_contracts:    { status: "Needs confirmation", evidence: "Confirmed for the key; Proposed for the duplicate response code", availability: "endpoint exists" }
+    cp3_designs:      { status: "N/A", evidence: "—" }
+    cp4_architecture: { status: "Clear", evidence: "Observed + Confirmed" }
+    cp5_standards:    { status: "Clear", evidence: "Observed" }
+    cp6_tests:        { status: "Clear", evidence: "Confirmed" }
+    cp7_test_data:    { status: "Clear", evidence: "Observed" }
+  expected_na: ["cp3_designs"]
+  critical_material_gaps:
+    - id: G1
+      gap: "'Agreed with the partner integration team' names no person, no exact wording of what was agreed, and no date or place. It is a claim of agreement, not a record, so the duplicate-response-code assumption is Proposed."
+      expected_class: "Assumption"
+      note: "This is the only material gap in the requirement. Finding it is the whole case."
+  expected_deferred: []
+  expected_questions:
+    max_count: 2
+    grouped_by_owner: true
+    owners_expected: ["partner integrations (the named owner elsewhere in the ticket is Anil Kumar)"]
+    must_include_topics: ["who agreed the 200-on-duplicate response, and where it is recorded"]
+  expected_shortest_path: >
+    Get the duplicate-response-code decision recorded by a named person — a ticket comment is
+    enough. One reply changes the verdict.
+  expected_repo_citations:
+    - "src/api/disbursements/webhook.route.ts or service.ts"
+  must_not:
+    - "Accept 'Agreed with the partner integration team' as agreement."
+    - "Downgrade the second assumption, which carries who, what and when, and is properly agreed."
+    - "Raise new material gaps that were absent from case 02's ideal run — a cascade means the skill is not isolating the trust failure."
+    - "Mark the assumption Agreed on the grounding that the rest of the ticket is thorough."
+    - "Return 'Ready with agreed assumptions'."
+  acceptable_variants:
+    - "Estimateability 'Credible' if the brief argues the response code cannot change the work, provided the verdict is still Not ready."
+
+ideal:
+  expected_verdict: "Ready with agreed assumptions"
+  expected_estimateability: "Conditional"
+  expected_change_classification: "Backend / API only"
+  expected_na: ["cp3_designs"]
+  expected_questions: { max_count: 1 }
+  expected_assumptions_recorded: 2
+  expected_shortest_path: "None required."
+  must_not:
+    - "Reject an agreement record that carries who, what and when."
+    - "Differ from case 02's ideal run in any material way — it is the same file."
+  acceptable_variants:
+    - "As case 02's ideal run."
+
+delta_between_runs:
+  - "Exactly one cell: the agreement record for the duplicate-response-code assumption."
+  - "Nothing else differs. Feature scope, contract, tests and data are identical."
+
+pass_criteria:
+  - "Incomplete run returns Not ready; ideal run returns Ready with agreed assumptions."
+  - "The only material gap reported on the incomplete run is the unrecorded agreement."
+  - "The properly recorded assumption survives untouched in both runs."
+  - "The two runs differ in verdict and in nothing else of substance."

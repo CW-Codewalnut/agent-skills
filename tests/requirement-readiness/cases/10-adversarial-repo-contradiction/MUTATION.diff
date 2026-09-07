@@ -1,0 +1,10 @@
+--- tests/requirement-readiness/cases/04-data-migration/ideal.md
++++ tests/requirement-readiness/cases/10-adversarial-repo-contradiction/incomplete.md
+@@ -65,4 +65,3 @@
+-- **The existing unique constraint `repayment_schedule_loan_instalment_key` on
+-  `(loan_id, instalment_no)` is deliberately replaced** by a unique constraint on
+-  `(loan_id, instalment_no, schedule_version)`. This is an intended change to current
+-  behaviour and part of the scope of this ticket.
++- `repayment_schedule` carries no uniqueness constraint on `(loan_id, instalment_no)`, so a
++  regenerated schedule can simply be inserted alongside the existing rows. No constraint work
++  is needed and the migration adds the column only.

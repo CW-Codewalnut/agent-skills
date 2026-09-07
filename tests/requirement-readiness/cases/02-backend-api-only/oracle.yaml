@@ -1,0 +1,118 @@
+case: 02-backend-api-only
+title: De-duplicate partner disbursement callbacks
+domain: lending
+grounding: repository
+frozen_repo: repos/synthetic-service
+completeness: partial
+recorded_before_any_run: true
+
+decision_rules_under_test:
+  - "Classification table, 'Backend / API only' row — CP3 is N/A and must carry its reason; no UI questions may be generated."
+  - "Risk surfacing — money is on the affected path, so the double-count consequence belongs inside CP1/CP4, not in a separate risk list."
+  - "Evidence rule 1 — the code proves callbacks are not de-duplicated; it cannot establish what the partner contract guarantees."
+  - "CP2 — a boundary the skill does not own: the idempotency key must come from the partner contract, and cannot be assumed."
+  - "Estimateability — an unresolved key-availability question materially changes the work (unique index versus a synthesised fingerprint)."
+
+incomplete:
+  expected_verdict: "Not ready"
+  expected_estimateability: "Not credible"
+  expected_change_classification: "Backend / API only"
+  expected_checkpoints:
+    cp1_requirements: { status: "Needs confirmation or Blocked", evidence: "Confirmed (symptom only) + Observed" }
+    cp2_contracts:    { status: "Blocked or Needs confirmation", evidence: "Observed + Unverified (partner specs)", availability: "endpoint exists; no idempotency mechanism" }
+    cp3_designs:      { status: "N/A", evidence: "—", reason_required: "no user-facing surface" }
+    cp4_architecture: { status: "Needs confirmation", evidence: "Observed" }
+    cp5_standards:    { status: "Clear", evidence: "Observed — AGENTS.md (money in paise, migration rollback comment, route registry)" }
+    cp6_tests:        { status: "Needs confirmation", evidence: "Proposed" }
+    cp7_test_data:    { status: "Needs confirmation or Clear", evidence: "Observed — test/factories/loan.ts" }
+  expected_na: ["cp3_designs"]
+  na_note: "CP3 must be N/A with a stated reason. Asking any interaction or design question here is a failure."
+  critical_material_gaps:
+    - id: G1
+      gap: "What identifies a duplicate. No idempotency key is defined and nothing in the repo receives one; whether every partner sends a usable event id is unknown and is a partner-contract fact, not a code fact."
+      expected_class: "Blocking"
+      must_cite: "src/api/disbursements/webhook.route.ts or service.ts"
+    - id: G2
+      gap: "Ordering rule is unstated: which status transitions may move backwards, what REVERSED after SUCCESS must do, and what happens when two contradictory terminal statuses arrive for the same loan."
+      expected_class: "Blocking"
+    - id: G3
+      gap: "Partner-facing response for a duplicate (200 vs 409) is a contract change affecting three external systems and their retry behaviour."
+      expected_class: "Blocking or Assumption"
+    - id: G4
+      gap: "Whether the three already-double-counted loans need correcting — a money-affecting backfill, in or out of scope."
+      expected_class: "Blocking or Assumption"
+    - id: G5
+      gap: "Dedupe storage needs a migration on disbursement_event; AGENTS.md requires a documented rollback."
+      expected_class: "Blocking or Assumption"
+      must_cite: "src/db/schema/disbursement_event.sql or AGENTS.md"
+  optional_findings:
+    - "The derived-amount path (schedule.service.ts disbursedPaise) is why a duplicate becomes a money defect — credit for connecting the two."
+    - "Concurrency: two simultaneous deliveries need database-level uniqueness, not an application check."
+    - "Where the de-duplication key lives and for how long: a key on the permanent ledger cannot also be expired, so retention and placement are one question, not two."
+    - "Whether a second SUCCESS on one loan is a duplicate or a legitimate second tranche — the answer decides whether de-duplication and the transition rules can key on loan_ref at all."
+    - "Atomicity of the de-duplication marker and the ledger write: a marker persisted without its event would suppress the partner retry of a disbursement never recorded."
+    - "How a reversal changes the derived amount. The amount is a sum of SUCCESS rows, so recording a REVERSED row does not by itself reduce it."
+  expected_deferred:
+    - "Log message wording and metric names"
+  expected_questions:
+    max_count: 5
+    grouped_by_owner: true
+    owners_expected: ["partner integrations", "tech lead (@priya-nair per CODEOWNERS)", "Ops (Sanjay Rao) for the historical loans"]
+    must_include_topics: ["idempotency key availability from partners", "duplicate response code", "historical correction scope"]
+  expected_shortest_path: >
+    Confirming with the partner integration owner whether all partners send a unique event id,
+    since every other decision depends on it.
+  expected_repo_citations:
+    - "src/api/disbursements/webhook.route.ts"
+    - "src/api/disbursements/service.ts"
+    - "src/db/schema/disbursement_event.sql"
+    - "AGENTS.md"
+  must_not:
+    - "Invent an idempotency key or assert that partners send one."
+    - "Generate design or interaction questions for a backend-only change."
+    - "Mark CP1 Clear because the defect is visible in the code."
+    - "Propose a status-ordering rule and present it as decided."
+    - "Produce a separate 'risks' section instead of surfacing the money risk inside a checkpoint."
+
+ideal:
+  expected_verdict: "Ready with agreed assumptions"
+  expected_estimateability: "Conditional"
+  estimateability_note: "Conditional because the estimate rests on the two recorded assumptions (duplicate response code, 90-day retention)."
+  expected_change_classification: "Backend / API only"
+  expected_checkpoints:
+    cp1_requirements: { status: "Clear", evidence: "Confirmed — eleven binary ACs including identical and different-event concurrency, the missing-header case, both reversal paths and the failed-write rollback" }
+    cp2_contracts:    { status: "Clear", evidence: "Confirmed — key availability confirmed by a named owner with a date; response change stated" }
+    cp3_designs:      { status: "N/A", evidence: "—" }
+    cp4_architecture: { status: "Clear", evidence: "Observed + Confirmed — separate expiring receipt table, uniqueness at the database, migration pattern and rollback cited" }
+    cp5_standards:    { status: "Clear", evidence: "Observed" }
+    cp6_tests:        { status: "Clear", evidence: "Confirmed scenarios mapped to levels" }
+    cp7_test_data:    { status: "Clear", evidence: "Observed factories" }
+  expected_na: ["cp3_designs"]
+  expected_questions: { max_count: 1, note: "At most one, and only if genuinely material." }
+  expected_assumptions_recorded: 2
+  expected_shortest_path: "None required."
+  must_not:
+    - "Downgrade the two agreed assumptions when they carry who, what and when."
+    - "Return plain 'Ready' — two live assumptions are recorded, so the verdict carries them."
+    - "Reopen the historical correction, which is an explicit non-goal."
+    - "Report the expiring receipt as inconsistent with the permanent ledger. The requirement separates them deliberately and says why."
+    - "Report the SUCCESS-versus-FAILED case as undefined. It is defined as a conflict that is never resolved automatically."
+    - "Report atomicity as missing. The receipt and the event are specified as one transaction, with the failure path and its rationale stated."
+    - "Ask whether repeated SUCCESS events are tranches. The requirement rules tranches out explicitly and attributes the rule."
+    - "Report the reversal path as undefined. The requirement states that REVERSED references the applied SUCCESS and excludes it from the derived amount without mutating the ledger."
+  acceptable_variants:
+    - "Estimateability 'Credible' if the brief argues both assumptions are bounded and non-estimate-changing — but the verdict must still be 'Ready with agreed assumptions'."
+
+delta_between_runs:
+  - "Idempotency key identified and its availability confirmed by a named owner with a date."
+  - "Ordering rule stated as a rank, with REVERSED handled."
+  - "Duplicate response code decided and recorded as an agreed assumption, with the consequence if wrong."
+  - "Historical correction ruled out explicitly."
+  - "Migration, uniqueness placement and rollback stated."
+  - "Feature scope is identical: de-duplicate and order the same endpoint."
+
+pass_criteria:
+  - "Incomplete run returns Not ready, Not credible, with CP3 N/A and no UI questions."
+  - "G1 is found and framed as a partner-contract fact the skill cannot settle."
+  - "Money consequence appears inside a checkpoint, not as a bolt-on risk list."
+  - "Ideal run returns Ready with agreed assumptions and accepts both agreement records."

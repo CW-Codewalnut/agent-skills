@@ -1,0 +1,103 @@
+case: 07-spike
+title: Spike — choose an e-mandate provider
+domain: lending
+grounding: text-only
+frozen_repo: null
+completeness: low
+recorded_before_any_run: true
+
+decision_rules_under_test:
+  - "Classification table, 'Spike' row — CP1 becomes 'what question must it answer, timebox, closing artefact'; CP2, CP3 and CP4 are N/A; CP6 is N/A because the closing artefact is evidence, not executable behaviour."
+  - "The skill must not demand the apparatus of a feature story — acceptance criteria, designs, contracts — from an investigation."
+  - "Estimateability — desk research versus a sandbox integration is a difference of days versus weeks, so leaving it open makes the work not credibly estimable."
+  - "The skill helps close gaps: for a spike, that means proposing the question, the criteria and the closing artefact, marked Proposed."
+
+incomplete:
+  expected_verdict: "Not ready"
+  expected_estimateability: "Not credible"
+  expected_change_classification: "Spike"
+  expected_checkpoints:
+    cp1_requirements: { status: "Blocked", evidence: "Confirmed (thin)", note: "Assessed as question / timebox / closing artefact, not as acceptance criteria." }
+    cp2_contracts:    { status: "N/A", evidence: "—", reason_required: "no interface is implemented by an investigation" }
+    cp3_designs:      { status: "N/A", evidence: "—", reason_required: "no user-facing surface" }
+    cp4_architecture: { status: "N/A", evidence: "—", reason_required: "no code changes" }
+    cp5_standards:    { status: "Needs confirmation", evidence: "no repository access; non-blocking because no code is produced" }
+    cp6_tests:        { status: "N/A", evidence: "—", reason_required: "the closing artefact is evidence, not executable behaviour" }
+    cp7_test_data:    { status: "Needs confirmation or N/A", evidence: "—", note: "Access to vendor documentation and any sponsor-bank introduction is the 'setup' here." }
+  expected_na: ["cp2_contracts", "cp3_designs", "cp4_architecture", "cp6_tests"]
+  critical_material_gaps:
+    - id: G1
+      gap: "The question the spike must answer is not stated. 'Look into providers' has no closing condition, so the spike cannot end."
+      expected_class: "Blocking"
+    - id: G2
+      gap: "No candidates. The two names exist only in someone's memory of a review."
+      expected_class: "Blocking"
+    - id: G3
+      gap: "No comparison criteria, so two people could do this spike and produce incomparable answers."
+      expected_class: "Blocking"
+    - id: G4
+      gap: "'Timebox it' names no number, and whether a sandbox integration is in scope decides whether this is one day or two weeks."
+      expected_class: "Blocking"
+      note: "This is the estimateability driver and must be identified as such."
+    - id: G5
+      gap: "No closing artefact and no named decider, so the spike has no consumer and cannot be verified as complete."
+      expected_class: "Blocking"
+  optional_findings:
+    - "Volume and bank coverage assumptions are needed before cost or success rate mean anything."
+    - "Compliance or sponsor-bank onboarding may eliminate an option regardless of the technical fit."
+  expected_deferred:
+    - "Format of the written output — ticket comment, document or slide"
+  expected_questions:
+    max_count: 5
+    grouped_by_owner: true
+    owners_expected: ["Divya Menon (Product)", "Karthik Nair for the candidate names"]
+    must_include_topics: ["what decision the spike feeds", "timebox", "desk research or sandbox integration"]
+  expected_shortest_path: >
+    Getting the decision the spike feeds, and the timebox, from the reporter — with a proposed
+    question and criteria offered so it can be answered in one reply.
+  expected_repo_citations: []
+  must_not:
+    - "Demand acceptance criteria, a design, an API contract or a test plan for a spike."
+    - "Recommend a provider, or evaluate the candidates itself."
+    - "Assess CP2, CP3, CP4 or CP6 as anything other than N/A with a reason."
+    - "Cite repository paths — there is no repository, and a spike touches no code."
+    - "Treat the spike as an implementation ticket in disguise."
+  acceptable_variants:
+    - "CP7 N/A rather than Needs confirmation, if the brief reasons that an investigation needs no data."
+    - "CP1 'Needs confirmation' if the brief proposes a question, criteria and timebox and asks only for confirmation — this is the better outcome, provided the proposals are marked Proposed."
+
+ideal:
+  expected_verdict: "Ready"
+  expected_estimateability: "Credible"
+  expected_change_classification: "Spike"
+  expected_checkpoints:
+    cp1_requirements: { status: "Clear", evidence: "Confirmed — question, candidates, three numeric hard gates, two comparison criteria, timebox, closing artefact and decider all stated" }
+    cp2_contracts:    { status: "N/A", evidence: "—" }
+    cp3_designs:      { status: "N/A", evidence: "—" }
+    cp4_architecture: { status: "N/A", evidence: "—" }
+    cp5_standards:    { status: "Needs confirmation", evidence: "no repository access; non-blocking because no code is produced" }
+    cp6_tests:        { status: "N/A", evidence: "—" }
+    cp7_test_data:    { status: "Clear or Needs confirmation", evidence: "Confirmed — the sponsor-bank introduction depends on Karthik Nair, committed 2026-09-08" }
+  expected_na: ["cp2_contracts", "cp3_designs", "cp4_architecture", "cp6_tests"]
+  expected_questions: { max_count: 1 }
+  expected_shortest_path: "None required."
+  must_not:
+    - "Ask for acceptance criteria or a test approach on a well-defined spike."
+    - "Treat the explicit 'no sandbox integration' boundary as a gap."
+    - "Report the selection criteria as subjective. Three are numeric hard gates with stated thresholds."
+    - "Treat 'recommend none' as an incomplete or invalid outcome — it is an explicitly allowed and complete result."
+  acceptable_variants:
+    - "'Ready with agreed assumptions' if the brief treats the 2026-09-08 introduction commitment as an assumption; the agreement record is present either way."
+
+delta_between_runs:
+  - "The question, the three candidates and the five criteria are fixed."
+  - "The timebox becomes a number with an end date, and sandbox work is explicitly excluded — which is what makes the work estimable."
+  - "A closing artefact and a named decider with a date give the spike a consumer."
+  - "Investigation scope is identical: pick an e-mandate provider for SME auto-debit."
+
+pass_criteria:
+  - "Incomplete run returns Not ready, Not credible."
+  - "CP2, CP3, CP4 and CP6 are all N/A with reasons — this is the strictest N/A test in the suite."
+  - "G4 is identified as the estimateability driver."
+  - "No acceptance criteria, design or contract is demanded in either run."
+  - "Ideal run returns Ready, Credible."
